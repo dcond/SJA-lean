@@ -1,0 +1,24 @@
+# Builds the project with the pinned Lean and Mathlib versions and checks that the
+# main theorem depends only on the three standard axioms.
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+      - name: Axioms of the main theorem
+        shell: bash
+        run: |
+          printf 'import SJA\n#print axioms SJA.Auction.main_auction\n' > Check.lean
+          lake env lean Check.lean | tee axioms.txt
+          grep -Fxq "'SJA.Auction.main_auction' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.txt
