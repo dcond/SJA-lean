@@ -61,3 +61,4 @@ public import SJA.LowerWallRows
 public import SJA.UpperWallRows
 public import SJA.PathContacts
 public import SJA.Auction
+public import SJA.Auction.Rewriting
