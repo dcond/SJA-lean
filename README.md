@@ -32,6 +32,13 @@ In words, for every number of goods `m ≥ 1`:
 
 A mechanism is a pair of measurable functions on the cube `[0,1]^m` of buyer types: an allocation with values in `[0,1]^m`, which gives the probability with which each good is delivered, and a payment. Randomized mechanisms are therefore included. A mechanism is truthful if no type gains by reporting another type, and individually rational if every type has nonnegative utility. Its revenue is the integral of the payment over the cube.
 
+## The December 19 rewrite
+
+`SJA.Auction.rewriting_main` also gives a matching that attains the
+dual infimum. Its cost equals the menu revenue and the primal supremum.
+The proof constructs the matching from the purchase-cell line charges.
+See [the statements and verification commands](REWRITING.md).
+
 ## Checking the proof
 
 The project pins Lean 4.37.0 and Mathlib v4.37.0.
