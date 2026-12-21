@@ -26,6 +26,21 @@ theorem sim_body_isoperimetric {n : ℕ} {b : Coordinates (n + 1)}
     exact (sub_eq_zero.1 hbalance).ge
   · exact sub_nonneg.1 (hprefix k hk hlt)
 
+/-- The entire body attains the projection-to-volume ratio in Theorem 4. -/
+theorem sim_body_projection_ratio_minimum {n : ℕ} {b : Coordinates (n + 1)}
+    (hsorted : Sorted b) (hpositive : 0 < b 0)
+    (hprefix : ∀ k, 0 < k → ∀ hk : k < n + 1, 0 ≤ D (takePrefix b hk.le))
+    (hbalance : D b = 0) :
+    IsLeast {r : ℝ | ∃ E : Set (Coordinates (n + 1)), IsCompact E ∧ E ⊆ K b ∧
+      0 < (volume E).toReal ∧ r = projectionSum E / (volume E).toReal} 1 := by
+  have hV : 0 < V b := V_pos_of_uniform_lower_bound hpositive (fun i => hsorted.2 (Fin.zero_le i))
+  refine ⟨⟨K b, isCompact_K b, Subset.rfl, hV, ?_⟩, ?_⟩
+  · change 1 = P b / V b
+    rw [← sub_eq_zero.1 hbalance, div_self hV.ne']
+  · rintro r ⟨E, hE, hsub, hvol, rfl⟩
+    exact (le_div_iff₀ hvol).2 (by
+      simpa only [one_mul] using sim_body_isoperimetric hsorted hpositive hprefix hbalance hE hsub)
+
 theorem PricePathSolution.strict_positive_discounts {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
     (s : PricePathSolution a e m) (ha : StrictCalibratedSequence a) (he : 1 ≤ e) :
     ∀ i j : Fin m, i < j → 0 < s.increments j → s.increments j < s.increments i := by

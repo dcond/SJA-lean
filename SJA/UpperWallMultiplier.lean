@@ -288,12 +288,20 @@ theorem F_pos {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 < p.F t := by
   unfold F rank M c
   positivity
 
-theorem theta_nonneg {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 ≤ p.θ t := by
+theorem M_pos {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 < p.M t := by
   have hr := p.r_pos
   have hσ := p.σ_pos
   have hL := p.L_nonneg ht
-  unfold θ M c
+  unfold M c
   positivity
+
+theorem theta_pos {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 < p.θ t := by
+  have hr := p.r_pos
+  have hM := p.M_pos ht
+  unfold θ
+  positivity
+
+theorem theta_nonneg {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 ≤ p.θ t := (p.theta_pos ht).le
 
 theorem ν_mul_L {t : ℝ} (ht : 0 ≤ t) :
     p.ν t * p.L t = t * (2 + p.σ + 2 * p.r * p.μ t) := by
@@ -562,16 +570,22 @@ def epsilon (t i G : ℝ) : ℝ :=
   p.μ t - (p.c * (i * p.r) / 2) * (1 - G / (p.rank * p.S t))
 
 /-- The completed-square identity (11.4). -/
-theorem centered_identity {t i u Y G : ℝ} (ht : 0 ≤ t) (hi : 0 < i) (hu : 0 < u) (hx : i * p.r < 1)
+theorem centered_identity_for (μ : ℝ) {t i u Y G : ℝ}
+    (ht : 0 ≤ t) (hi : 0 < i) (hu : 0 < u) (hx : i * p.r < 1)
     (hY : Y = (i * p.r)^2 * p.Z t + i * (1 - i * p.r) * G) :
     let x := i * p.r
     let b := 1 - x
-    let ε := p.epsilon t i G
-    u / (i * b) * (2 * p.F t * translationTerm p.rank i t (p.v t) (u * p.v t) (p.Z t) Y -
-      contactTerm (p.v t) (p.Z t) (u * p.v t) Y - p.θ t * (p.Z t - Y)) =
+    let ε := μ - (p.c * x / 2) * (1 - G / (p.rank * p.S t))
+    let L := t * (2 + p.σ + 2 * p.r * μ) / p.ν t
+    let Lstar := p.c / 2 + L
+    let F := (p.rank + Lstar + μ) * p.S t
+    let θ := 2 * p.r * Lstar
+    u / (i * b) * (2 * F * translationTerm p.rank i t (p.v t) (u * p.v t) (p.Z t) Y -
+      contactTerm (p.v t) (p.Z t) (u * p.v t) Y - θ * (p.Z t - Y)) =
       p.Z t / (i * b) * (u - x + p.r * b * ε)^2 +
-        (1 + 2 * p.r * p.L t + p.σ * x) * G + (2 * p.μ t - 2 * p.L t - p.c * x) * p.S t -
+        (1 + 2 * p.r * L + p.σ * x) * G + (2 * μ - 2 * L - p.c * x) * p.S t -
         b / i * p.S t * ε^2 := by
+  intro x b ε L Lstar F θ
   have hr := p.r_pos
   have hv : 0 < p.v t := div_pos (p.ν_pos ht) hr
   have hw := mul_pos hu hv
@@ -581,22 +595,39 @@ theorem centered_identity {t i u Y G : ℝ} (ht : 0 ≤ t) (hi : 0 < i) (hu : 0 
   have hb' := (sub_pos.2 hx).ne'
   have hS' := (p.S_pos ht).ne'
   have hr' := hr.ne'
-  have hL : 2 * t * p.F t / (p.v t + 2 * t) = p.L t * p.S t := by
+  have hL : 2 * t * F / (p.v t + 2 * t) = L * p.S t := by
     apply (div_eq_iff hden.ne').2
-    nlinarith only [p.L_equation ht]
+    have hv' := (p.ν_pos ht).ne'
+    dsimp only [F, Lstar, L]
+    unfold rank c v
+    field_simp
+    ring
   have hRatio : (u * p.v t) / p.v t = u := by have := hv.ne'; field_simp
-  have hT : 2 * p.F t * translationTerm p.rank i t (p.v t) (u * p.v t) (p.Z t) Y =
-      2 * p.F t * (p.rank - i) - 2 * p.L t * p.S t * (i - p.rank * Y / p.Z t) * ((1 - u) / u) := by
+  have hT : 2 * F * translationTerm p.rank i t (p.v t) (u * p.v t) (p.Z t) Y =
+      2 * F * (p.rank - i) - 2 * L * p.S t * (i - p.rank * Y / p.Z t) * ((1 - u) / u) := by
     rw [translationTerm_ratio hv.ne' hw.ne' hden.ne', hRatio]
     simp only [div_eq_mul_inv, mul_inv_rev] at hL ⊢
     linear_combination -2 * (i - p.rank * Y / p.Z t) * ((1 - u) / u) * hL
   have hA : contactTerm (p.v t) (p.Z t) (u * p.v t) Y = 2 * p.Z t - p.Z t * u - Y / u := by
     rw [contactTerm, hRatio]
-  dsimp only
   rw [hT, hA, hY]
-  unfold F θ M epsilon c rank Z
+  dsimp only [F, θ, Lstar, ε, b, x]
+  unfold c rank Z
   field_simp
   ring
+
+/-- The completed square with the intercept chosen in the cut argument. -/
+theorem centered_identity {t i u Y G : ℝ} (ht : 0 ≤ t) (hi : 0 < i) (hu : 0 < u) (hx : i * p.r < 1)
+    (hY : Y = (i * p.r)^2 * p.Z t + i * (1 - i * p.r) * G) :
+    let x := i * p.r
+    let b := 1 - x
+    let ε := p.epsilon t i G
+    u / (i * b) * (2 * p.F t * translationTerm p.rank i t (p.v t) (u * p.v t) (p.Z t) Y -
+      contactTerm (p.v t) (p.Z t) (u * p.v t) Y - p.θ t * (p.Z t - Y)) =
+      p.Z t / (i * b) * (u - x + p.r * b * ε)^2 +
+        (1 + 2 * p.r * p.L t + p.σ * x) * G + (2 * p.μ t - 2 * p.L t - p.c * x) * p.S t -
+        b / i * p.S t * ε^2 :=
+  p.centered_identity_for (p.μ t) ht hi hu hx hY
 
 end
 

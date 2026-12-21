@@ -64,6 +64,21 @@ private theorem trial_comparison_numerator {n k σ R p q : ℝ} (hn : 0 < n)
   rw [heq]
   field_simp
 
+/-- The threshold difference with its positive denominators cleared, before
+choosing the shift in the arithmetic trial. -/
+theorem trial_threshold_factorization_before_shift {n r σ j : ℝ} (hn : r^2 = n) (hr : 0 < r)
+    (hσ : 0 < σ) (hσ' : σ < r / 6) (hj : 0 ≤ j) :
+    trialDenominator n r σ j * (r * (n + 2 * σ) + n * trialDenominator n r σ (j + 1)) *
+      (trialUpdate n σ (n - j - 1) (trialThreshold n r σ (j + 1)) - trialThreshold n r σ j) =
+        j * trialQ r σ j * (σ * trialQ r σ j + 3 * n * σ + 4 * σ^2 - n * r / 2) := by
+  have hn' : 0 < n := hn ▸ sq_pos_of_pos hr
+  have hp := trialDenominator_pos hn hr hσ hσ' hj
+  have hq := trialDenominator_pos hn hr hσ hσ' (show 0 ≤ j + 1 by linarith)
+  unfold trialThreshold
+  rw [trial_comparison_numerator hn' (by positivity) hp hq]
+  unfold trialDenominator trialQ
+  linear_combination -2 * (n + σ) * (n + 2 * σ) * hn
+
 /-- The threshold difference after choosing the shift, with its positive
 denominators cleared, is the square in Section 8. -/
 theorem trial_threshold_factorization {n r σ j : ℝ} (hn : r^2 = n) (hr : 0 < r)
@@ -72,14 +87,12 @@ theorem trial_threshold_factorization {n r σ j : ℝ} (hn : r^2 = n) (hr : 0 < 
     trialDenominator n r σ j * (r * (n + 2 * σ) + n * trialDenominator n r σ (j + 1)) *
       (trialUpdate n σ (n - j - 1) (trialThreshold n r σ (j + 1)) - trialThreshold n r σ j) =
         j * σ * (trialQ r σ j)^2 := by
-  have hn' : 0 < n := hn ▸ sq_pos_of_pos hr
-  have hp := trialDenominator_pos hn hr hσ hσ' hj
-  have hq := trialDenominator_pos hn hr hσ hσ' (show 0 ≤ j + 1 by linarith)
-  unfold trialThreshold
-  rw [trial_comparison_numerator hn' (by positivity) hp hq]
-  unfold trialDenominator trialQ
-  linear_combination j * ((r - 2 * σ) * j - 2 * σ * (r + 1)) * hshift -
-    2 * (n + σ) * (n + 2 * σ) * hn
+  rw [trial_threshold_factorization_before_shift hn hr hσ hσ' hj]
+  have he : 3 * n * σ + 4 * σ^2 - n * r / 2 = 0 := by linarith
+  have heq : σ * trialQ r σ j + 3 * n * σ + 4 * σ^2 - n * r / 2 =
+      σ * trialQ r σ j := by linarith only [he]
+  rw [heq]
+  ring
 
 private theorem trial_threshold_step {n r σ j : ℝ} (hn : r^2 = n) (hr : 0 < r)
     (hσ : 0 < σ) (hσ' : σ < r / 6) (hj : 0 ≤ j)
@@ -104,12 +117,12 @@ private theorem trialUpdate_lt {n σ k x y : ℝ} (hn : 0 < n) (hσ : 0 < σ) (h
   unfold trialUpdate
   linarith [mul_lt_mul_of_pos_left hfrac hk]
 
-theorem trial_update_beats_threshold {n : ℕ} (hn : 3 ≤ n) {r σ : ℝ}
+theorem trial_update_beats_threshold_at_each_step {n : ℕ} (hn : 3 ≤ n) {r σ : ℝ}
     (hr : 0 < r) (hrs : r^2 = n) (hσ : 0 < σ) (hσ' : σ < r / 6)
     (hshift : 3 * n * σ + 4 * σ^2 = n * r / 2) (Y : ℕ → ℝ)
     (hY₁ : Y 1 = σ + 1 / 2)
     (hupdate : ∀ k : ℕ, 1 ≤ k → k < n → Y (k + 1) = trialUpdate n σ k (Y k)) :
-    trialThreshold n r σ 0 < Y n := by
+    ∀ k : ℕ, 1 ≤ k → k ≤ n → trialThreshold n r σ ((n : ℝ) - k) < Y k := by
   have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hr' : (3 : ℝ) / 2 < r := (sq_lt_sq₀ (by norm_num) hr.le).1 (by linarith)
@@ -155,9 +168,19 @@ theorem trial_update_beats_threshold {n : ℕ} (hn : 3 ≤ n) {r σ : ℝ}
       rw [hident] at hstep
       rw [hupdate i.succ (by omega) hk]
       exact hstep.trans_lt him
-  rcases n with _ | m
+  intro k hk₀ hk
+  rcases k with _ | k
   · omega
-  · simpa using hi m (by omega)
+  · simpa only [Nat.cast_succ] using hi k (by omega)
+
+theorem trial_update_beats_threshold {n : ℕ} (hn : 3 ≤ n) {r σ : ℝ}
+    (hr : 0 < r) (hrs : r^2 = n) (hσ : 0 < σ) (hσ' : σ < r / 6)
+    (hshift : 3 * n * σ + 4 * σ^2 = n * r / 2) (Y : ℕ → ℝ)
+    (hY₁ : Y 1 = σ + 1 / 2)
+    (hupdate : ∀ k : ℕ, 1 ≤ k → k < n → Y (k + 1) = trialUpdate n σ k (Y k)) :
+    trialThreshold n r σ 0 < Y n := by
+  simpa only [sub_self] using trial_update_beats_threshold_at_each_step
+    hn hr hrs hσ hσ' hshift Y hY₁ hupdate n (by omega) le_rfl
 
 open scoped BigOperators
 

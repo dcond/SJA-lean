@@ -13,6 +13,70 @@ namespace SJA.Auction
 
 noncomputable section
 
+/-- The total bulk weight of trading buyers minus the total upper-face
+area is the sum of the corresponding differences by purchase cell. -/
+theorem trade_weight_eq_sum_cells {n : ℕ} (d : Coordinates (n + 1))
+    (hd : ∀ i, d i < 1) (M : ℝ) :
+    let q := partialSum d
+    M * (volume (strictTradeRegion (n + 1) q)).toReal - (n + 1 : ℝ) =
+      ∑ J ∈ Finset.univ.erase (∅ : Finset (Fin (n + 1))),
+        (M * (volume (bundleCell q J)).toReal - (cellArea q J univ).toReal) := by
+  classical
+  let q := partialSum d
+  let m := n + 1
+  have he : bundleCell (m := m) q ∅ = priceRegion m q := by
+    ext x
+    constructor
+    · intro hx
+      refine ⟨hx.1, fun J _ => sub_nonpos.1 ?_⟩
+      have h := hx.2 J
+      simpa [bundleUtility, q, partialSum_zero] using h
+    · intro hx
+      refine ⟨hx.1, fun J => ?_⟩
+      by_cases hJ : J.Nonempty
+      · simpa [bundleUtility, q, partialSum_zero] using sub_nonpos.2 (hx.2 J hJ)
+      · rw [Finset.not_nonempty_iff_eq_empty.1 hJ]
+  have hV (J : Finset (Fin m)) : volume (bundleCell q J) ≠ ∞ := by
+    exact ne_of_lt ((measure_mono (show bundleCell q J ⊆ unitCube m from fun _ hx => hx.1)).trans_lt
+      (by rw [volume_unitCube]; exact ENNReal.one_lt_top))
+  have ht := congrArg (fun μ : Measure (Coordinates m) => μ univ) (restrict_unitCube_eq_sum_cells q)
+  rw [Measure.restrict_apply_univ, volume_unitCube, measure_finset_sum_apply _ _ MeasurableSet.univ] at ht
+  simp only [Measure.restrict_apply_univ] at ht
+  have hvol : (volume (strictTradeRegion m q)).toReal =
+      ∑ J ∈ Finset.univ.erase (∅ : Finset (Fin m)), (volume (bundleCell q J)).toReal := by
+    have h := congrArg ENNReal.toReal ht
+    rw [ENNReal.toReal_one, ENNReal.toReal_sum (fun J _ => hV J),
+      ← Finset.sum_erase_add _ _ (Finset.mem_univ (∅ : Finset (Fin m))), he] at h
+    have hsub : priceRegion m q ⊆ unitCube m := fun _ hx => hx.1
+    have hf : volume (unitCube m) ≠ ∞ := by rw [volume_unitCube]; exact ENNReal.one_ne_top
+    have hs : (volume (unitCube m \ priceRegion m q)).toReal =
+        (volume (unitCube m)).toReal - (volume (priceRegion m q)).toReal :=
+      measureReal_sdiff hsub (isClosed_priceRegion m q).measurableSet hf
+    rw [strictTradeRegion_eq_sdiff, hs, volume_unitCube, ENNReal.toReal_one]
+    linarith only [h]
+  have hface := congrArg (fun μ : Measure (Coordinates m) => μ univ) (faceWeight_eq_sum_cellArea hd)
+  rw [measure_finset_sum_apply _ _ MeasurableSet.univ] at hface
+  have hF : faceWeight n univ = (m : ℝ≥0∞) := by
+    unfold faceWeight
+    rw [measure_finset_sum_apply _ _ MeasurableSet.univ]
+    have hf (i : Fin m) : ((volume.restrict (unitCube n)).map (fun y => fibrePoint i y 1)) univ = 1 := by
+      have hc : Continuous (fun y : Coordinates n => fibrePoint i y 1) :=
+        continuous_fibrePoint i continuous_id continuous_const
+      rw [Measure.map_apply hc.measurable MeasurableSet.univ, preimage_univ,
+        Measure.restrict_apply_univ, volume_unitCube]
+    simp_rw [hf]
+    simp [m]
+  have hfaceReal := congrArg ENNReal.toReal hface
+  have hfinite := faceWeight_finite n
+  rw [hF, ENNReal.toReal_natCast, ENNReal.toReal_sum (fun J hJ =>
+    ((Finset.single_le_sum (f := fun K => cellArea q K univ) (fun _ _ => zero_le) hJ).trans_lt
+      (hface ▸ measure_lt_top (faceWeight n) univ)).ne)] at hfaceReal
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ (∅ : Finset (Fin m)))] at hfaceReal
+  have hzero : cellArea (n := n) q ∅ univ = 0 := by simp [cellArea]
+  rw [hzero, ENNReal.toReal_zero, add_zero] at hfaceReal
+  change M * (volume (strictTradeRegion m q)).toReal - ((n : ℝ) + 1) = _
+  rw [hvol, ← Nat.cast_succ, hfaceReal, Finset.mul_sum, Finset.sum_sub_distrib]
+
 private theorem PricePathSolution.prefix_eq_truncated_path {a : ℕ → ℝ} {e : ℝ} {m r : ℕ}
     (s : PricePathSolution a e m) (hr : r ≤ m) :
     takePrefix (s.entries m) hr =

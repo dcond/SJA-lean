@@ -182,6 +182,50 @@ theorem fixed_charge_mix_le {n : ℕ} {a b : Coordinates (n + 1)} {τ u v : ℝ}
     linarith only [hs]
   exact (hle x hx y hy).trans (add_le_of_nonpos_right (nonpos_of_mul_nonpos_left hE hτ))
 
+/-- The maximum of the profile on its body (Lemma `lem:ch-max`). -/
+def lineChargeMaximum {n : ℕ} {a : Coordinates (n + 1)} {τ : ℝ} (C : LineCharges a τ) : ℝ :=
+  sSup (C.G '' K a)
+
+theorem isGreatest_lineChargeMaximum {n : ℕ} {a : Coordinates (n + 1)} {τ : ℝ}
+    (C : LineCharges a τ) (ha : Sorted a) : IsGreatest (C.G '' K a) (lineChargeMaximum C) := by
+  obtain ⟨x, hx, hmax⟩ := (isCompact_K a).exists_isMaxOn
+    ⟨a, (mem_Perm_self ha).1⟩ C.continuousOn_G
+  have h : IsGreatest (C.G '' K a) (C.G x) := by
+    exact ⟨mem_image_of_mem _ hx, fun _ ⟨y, hy, h⟩ => h ▸ hmax hy⟩
+  rw [lineChargeMaximum, h.csSup_eq]
+  exact h
+
+/-- The maximum is convex in the list since a maximizing vertex can be
+split into the same vertices of the two lists being averaged. -/
+theorem fixed_charge_maximum_mix_le {n : ℕ} {a b : Coordinates (n + 1)} {τ u v : ℝ}
+    {A : LineCharges a τ} {B : LineCharges b τ} {C : LineCharges (u • a + v • b) τ}
+    (ha : Sorted a) (hb : Sorted b) (ha₀ : 0 < a 0) (hb₀ : 0 < b 0) (hτ : 0 < τ)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : u + v = 1)
+    (hA : ∀ x ∈ K a, chargeStep a τ A.G x = A.G x)
+    (hB : ∀ y ∈ K b, chargeStep b τ B.G y = B.G y)
+    (hC : ∀ z ∈ K (u • a + v • b), chargeStep (u • a + v • b) τ C.G z = C.G z) :
+    lineChargeMaximum C ≤ u * lineChargeMaximum A + v * lineChargeMaximum B := by
+  let c := u • a + v • b
+  have hc := sorted_mix ha hb hu hv
+  obtain ⟨x, hx, heq⟩ := (isGreatest_lineChargeMaximum C hc).1
+  obtain ⟨z, hz, _, hmax⟩ := exists_bodyVertex_ge_of_convexOn hc hx C.continuousOn_G C.convexOn_G
+  obtain ⟨⟨k, σ⟩, rfl⟩ := hz
+  let zA := truncateTail a k ∘ σ.symm
+  let zB := truncateTail b k ∘ σ.symm
+  have hzA : zA ∈ K a := bodyVertices_subset_K ha ⟨(k, σ), rfl⟩
+  have hzB : zB ∈ K b := bodyVertices_subset_K hb ⟨(k, σ), rfl⟩
+  have hs : truncateTail c k ∘ σ.symm = u • zA + v • zB := by
+    funext i
+    by_cases hi : k.val ≤ (σ.symm i).val <;> simp [truncateTail, zA, zB, c, hi]
+  rw [← heq]
+  calc
+    C.G x ≤ C.G (u • zA + v • zB) := by rw [← hs]; exact hmax
+    _ ≤ u * A.G zA + v * B.G zB :=
+      fixed_charge_mix_le ha hb ha₀ hb₀ hτ hu hv huv hA hB hC hzA hzB
+    _ ≤ u * lineChargeMaximum A + v * lineChargeMaximum B :=
+      add_le_add (mul_le_mul_of_nonneg_left ((isGreatest_lineChargeMaximum A ha).2 (mem_image_of_mem _ hzA)) hu)
+        (mul_le_mul_of_nonneg_left ((isGreatest_lineChargeMaximum B hb).2 (mem_image_of_mem _ hzB)) hv)
+
 private theorem Feasible.takePrefix {n k : ℕ} {a : Coordinates n} (ha : SJA.Feasible a)
     (hk : k ≤ n) : SJA.Feasible (takePrefix a hk) := by
   refine ⟨sorted_takePrefix ha.1 hk, fun j hj hjk => ?_⟩

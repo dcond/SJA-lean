@@ -160,7 +160,7 @@ theorem ell_bounds : 0 < a.ell ∧ a.ell < 1 := by
 
 private def multiplier : ℝ := a.L - (1 + 3 * a.t / a.v) * a.eta^2
 
-private theorem multiplier_bounds : 0 < a.multiplier ∧ a.multiplier ≤ 3 * (a.v + 2 * a.t) := by
+private theorem multiplier_bounds : 0 < a.multiplier ∧ a.multiplier < 3 * (a.v + 2 * a.t) := by
   have hn := a.rank_real_ge
   have ht := a.time_mem
   have hη := a.eta_bounds
@@ -174,10 +174,10 @@ private theorem multiplier_bounds : 0 < a.multiplier ∧ a.multiplier ≤ 3 * (a
   have hlo : 2 * a.s - 1 / 4 ≤ a.L := by
     unfold L
     nlinarith [mul_nonneg hs.le hp.le, a.t_sq_le_t, ht.1, ht.2]
-  have hhi : a.L ≤ 3 * a.s := by
+  have hhi : a.L < 3 * a.s := by
     rw [a.L_expanded]
     have hsn : a.s = (a.n : ℝ) + a.d := rfl
-    linarith [sq_nonneg a.t, ht.2]
+    linarith [sq_nonneg a.t, ht.2, hp]
   have hz : 0 ≤ 3 * a.t / a.v := by have := ht.1; positivity
   have hz' : 3 * a.t / a.v < 1 := (div_lt_iff₀ hv).2 (by linarith [a.v_gt_three, ht.2])
   have hηt : (1 + 3 * a.t / a.v) * a.eta^2 ≤ 8 := by
@@ -437,7 +437,8 @@ private theorem multiplier_cut_bound {i w X Y : ℝ} (hw : 0 < w) (hi : i ≤ a.
   let ε := max (w - a.v) 0
   let D := a.v + 2 * a.t
   let k := (a.n : ℝ) - i
-  have hK := a.multiplier_bounds
+  have hK : 0 < a.multiplier ∧ a.multiplier ≤ 3 * D :=
+    ⟨a.multiplier_bounds.1, a.multiplier_bounds.2.le⟩
   have hk : 0 ≤ k := sub_nonneg.2 hi
   have hv := a.v_pos
   have ht := a.time_mem.1
@@ -588,10 +589,12 @@ theorem epsilon_bound : c.epsilon ≤ a.eta^2 / 4 := by
   refine max_le ?_ (by positivity)
   nlinarith [c.w_sub_v_le, c.k_ge_one, sq_nonneg (a.eta - 2)]
 
-theorem ratio_le_two : c.w / a.v ≤ 2 := by
+theorem ratio_lt_two : c.w / a.v < 2 := by
   have hε : c.w - a.v ≤ c.epsilon := le_max_left _ _
-  apply (div_le_iff₀ a.v_pos).2
+  apply (div_lt_iff₀ a.v_pos).2
   linarith [a.v_gt_three, c.epsilon_le_one]
+
+theorem ratio_le_two : c.w / a.v ≤ 2 := c.ratio_lt_two.le
 
 private theorem rhoPrev_over_w_le : c.rhoPrev / c.w ≤ 1 / 4 + c.loss^2 / 6 := by
   by_cases h1 : c.i = 1

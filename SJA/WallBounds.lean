@@ -104,19 +104,26 @@ private theorem contactTerm_le_sqrt {v X w Y : ℝ} (hv : 0 < v) (hw : 0 < w)
   change 2 * X - X * u - Y / u ≤ _
   nlinarith [Real.sq_sqrt ha, Real.sq_sqrt hb, sq_nonneg (Real.sqrt (X * u) - Real.sqrt (Y / u))]
 
-private theorem sqrt_displacement_le_small {X Y : ℝ} (hX : X < 49 / 2) (hY : 2 ≤ Y) (hYX : Y ≤ X) :
-    X - Real.sqrt (X * Y) ≤ (7 / 9) * (X - Y) := by
+private theorem sqrt_displacement_lt_small {X Y : ℝ} (hX : X < 49 / 2) (hY : 2 ≤ Y) (hYX : Y < X) :
+    X - Real.sqrt (X * Y) < (7 / 9) * (X - Y) := by
   have hy : 0 ≤ Y := by linarith
-  have hx : 0 ≤ X := hy.trans hYX
+  have hx : 0 ≤ X := hy.trans hYX.le
   have hsx := Real.sq_sqrt hx
   have hsy := Real.sq_sqrt hy
   have hsmall : 2 * Real.sqrt X < 7 * Real.sqrt Y := by
     apply (sq_lt_sq₀ (by positivity) (by positivity)).1
     nlinarith
   rw [Real.sqrt_mul hx]
-  have hgap : 0 ≤ Real.sqrt X - Real.sqrt Y := sub_nonneg.2 (Real.sqrt_le_sqrt hYX)
-  have hfactor : 0 ≤ (7 / 9) * (Real.sqrt X + Real.sqrt Y) - Real.sqrt X := by linarith
-  nlinarith [mul_nonneg hfactor hgap]
+  have hgap : 0 < Real.sqrt X - Real.sqrt Y := sub_pos.2 (Real.sqrt_lt_sqrt hy hYX)
+  have hfactor : 0 < (7 / 9) * (Real.sqrt X + Real.sqrt Y) - Real.sqrt X := by linarith
+  nlinarith [mul_pos hfactor hgap]
+
+private theorem sqrt_displacement_le_small {X Y : ℝ} (hX : X < 49 / 2) (hY : 2 ≤ Y) (hYX : Y ≤ X) :
+    X - Real.sqrt (X * Y) ≤ (7 / 9) * (X - Y) := by
+  rcases hYX.eq_or_lt with he | hl
+  · subst Y
+    rw [Real.sqrt_mul_self (by linarith), sub_self, mul_zero]
+  · exact (sqrt_displacement_lt_small hX hY hl).le
 
 /-- The AM–GM force estimate used for the upper contact in dimensions two and three. -/
 theorem small_upper_force_bound {ι : Type*} [Fintype ι]
@@ -137,6 +144,38 @@ theorem small_upper_force_bound {ι : Type*} [Fintype ι]
     calc
       _ ≤ ω i * ((14 / 9) * (X - Y i)) := mul_le_mul_of_nonneg_left (hterm i) (hω i)
       _ = _ := by ring
+  have he := contact_sum_identity ω w Y n v X X hv.ne' (fun i => (hw i).ne') hdil
+  simp only [sub_self, zero_mul, add_zero] at he
+  rw [hdil] at hsum
+  linarith
+
+/-- The force estimate is strict when the dilation identity has positive right-hand side. -/
+theorem small_upper_force_lt {ι : Type*} [Fintype ι]
+    {ω w Y : ι → ℝ} {n v X : ℝ} (hn : 1 < n) (hv : 0 < v) (hX : X < 49 / 2)
+    (hw : ∀ i, 0 < w i) (hω : ∀ i, 0 ≤ ω i) (hY : ∀ i, 2 ≤ Y i ∧ Y i ≤ X)
+    (hdil : ∑ i, ω i * (X - Y i) = 2 * (n - 1)) :
+    velocityForce ω w Y v X < 5 * (n - 1) / 9 := by
+  have hterm_aux (i : ι) : contactTerm v X (w i) (Y i) ≤ 2 * (X - Real.sqrt (X * Y i)) := by
+    have hYi : 0 ≤ Y i := by linarith [(hY i).1]
+    exact contactTerm_le_sqrt hv (hw i) (hYi.trans (hY i).2) hYi
+  have hterm (i : ι) : contactTerm v X (w i) (Y i) ≤ (14 / 9) * (X - Y i) := by
+    linarith [hterm_aux i, sqrt_displacement_le_small hX (hY i).1 (hY i).2]
+  have hpositive : 0 < ∑ i, ω i * (X - Y i) := by rw [hdil]; linarith
+  obtain ⟨i, hi, hp⟩ := (Finset.sum_pos_iff_of_nonneg
+    (fun i _ => mul_nonneg (hω i) (sub_nonneg.2 (hY i).2))).1 hpositive
+  have hωi : 0 < ω i := pos_of_mul_pos_left hp (sub_nonneg.2 (hY i).2)
+  have hgap : Y i < X := sub_pos.1 (pos_of_mul_pos_right hp (hω i))
+  have hlt : contactTerm v X (w i) (Y i) < (14 / 9) * (X - Y i) := by
+    linarith [hterm_aux i, sqrt_displacement_lt_small hX (hY i).1 hgap]
+  have hsum : (∑ i, ω i * contactTerm v X (w i) (Y i)) <
+      (14 / 9) * ∑ i, ω i * (X - Y i) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_lt_sum
+    · intro j _
+      have h := mul_le_mul_of_nonneg_left (hterm j) (hω j)
+      nlinarith only [h]
+    · refine ⟨i, hi, ?_⟩
+      nlinarith only [mul_lt_mul_of_pos_left hlt hωi]
   have he := contact_sum_identity ω w Y n v X X hv.ne' (fun i => (hw i).ne') hdil
   simp only [sub_self, zero_mul, add_zero] at he
   rw [hdil] at hsum

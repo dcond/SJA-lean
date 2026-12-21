@@ -30,12 +30,15 @@ theorem velocity_pos {i : ℕ} (hi : 1 ≤ i) (hin : i < n) {t : ℝ} (ht : t �
     rw [velocity, r.scale_eq i]
     linarith [r.d_pos hi hin.le, htd, htb]
 
-theorem velocity_le_upperWall {i : ℕ} (hi : 1 ≤ i) (hin : i < n) {t : ℝ} (ht : t ∈ Icc 0 1) :
-    rows.velocity i t ≤ upperWallVelocity r t := by
+theorem velocity_lt_upperWall {i : ℕ} (hi : 1 ≤ i) (hin : i < n) {t : ℝ} (ht : t ∈ Icc 0 1) :
+    rows.velocity i t < upperWallVelocity r t := by
   have hscale := r.scale_dist hi hin.le le_rfl
-  have hir : (i : ℝ) ≤ n := by exact_mod_cast hin.le
+  have hir : (i : ℝ) < n := by exact_mod_cast hin
   have h := (sub_le_self _ (rows.loss_bounds i hi hin t ht).1.le).trans (r.d_mono hi hin.le le_rfl)
-  exact add_le_add (by linarith) (mul_le_mul_of_nonneg_left h ht.1)
+  exact add_lt_add_of_lt_of_le (by linarith) (mul_le_mul_of_nonneg_left h ht.1)
+
+theorem velocity_le_upperWall {i : ℕ} (hi : 1 ≤ i) (hin : i < n) {t : ℝ} (ht : t ∈ Icc 0 1) :
+    rows.velocity i t ≤ upperWallVelocity r t := (rows.velocity_lt_upperWall hi hin ht).le
 
 theorem two_le_position {i : ℕ} (hi : 1 ≤ i) (hin : i < n) {t : ℝ} (ht : t ∈ Icc 0 1) :
     2 ≤ rows.position i t := by

@@ -97,3 +97,79 @@ import SJA
 /-- info: 'SJA.Auction.Mechanism.ae_gradient_and_payment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SJA.Auction.Mechanism.ae_gradient_and_payment
+
+/-- info: 'SJA.Auction.implementable_rent_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.implementable_rent_iff
+
+/-- info: 'SJA.Auction.one_good_example' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.one_good_example
+
+/-- info: 'SJA.Auction.two_good_example' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.two_good_example
+
+/-- info: 'SJA.Auction.coordinatePlan_of_labelled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.coordinatePlan_of_labelled
+
+/-- info: 'SJA.Auction.coordinatePlan_iff_fibreShares' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.coordinatePlan_iff_fibreShares
+
+/-- info: 'SJA.Auction.discounted_menu_optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_menu_optimal
+
+/-- info: 'SJA.Auction.discounted_cell_stochastic_dominance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_stochastic_dominance
+
+/-- info: 'SJA.Auction.revision_main' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.revision_main
+
+/-- info: 'SJA.Auction.fixed_charge_maximum_mix_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.fixed_charge_maximum_mix_le
+
+/-- info: 'SJA.Auction.two_good_explicit_coordinate_plan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.two_good_explicit_coordinate_plan
+
+/-- info: 'SJA.Path.loss_analyticAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Path.loss_analyticAt
+
+/-- info: 'SJA.Path.contact_inequalities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Path.contact_inequalities
+
+/-- info: 'SJA.trial_threshold_factorization_before_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.trial_threshold_factorization_before_shift
+
+/-- info: 'SJA.trial_update_beats_threshold_at_each_step' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.trial_update_beats_threshold_at_each_step
+
+/-- info: 'SJA.Path.first_five_velocities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Path.first_five_velocities
+
+/-- info: 'SJA.Auction.sim_body_projection_ratio_minimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.sim_body_projection_ratio_minimum
+
+/-- info: 'SJA.UpperWallParameters.centered_identity_for' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.UpperWallParameters.centered_identity_for
+
+/-- info: 'SJA.Auction.feasible_lists_convex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.feasible_lists_convex
+
+/-- info: 'SJA.Auction.trade_weight_eq_sum_cells' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.trade_weight_eq_sum_cells

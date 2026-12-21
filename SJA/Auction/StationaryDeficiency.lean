@@ -39,6 +39,21 @@ theorem feasible_first_ge_one {n : ℕ} {a : Coordinates (n + 1)} (ha : Feasible
   rw [D_one _ (ha.1.1 0), sub_nonneg] at h
   exact h
 
+/-- Feasible lists of a fixed length form a convex set. -/
+theorem feasible_lists_convex (n : ℕ) : Convex ℝ {a : Coordinates n | Feasible a} := by
+  cases n with
+  | zero =>
+    have he : {a : Coordinates 0 | Feasible a} = univ := by
+      ext a
+      simp only [mem_ofPred_eq, mem_univ, iff_true]
+      exact ⟨⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩, fun k hk hkn => by omega⟩
+    rw [he]
+    exact convex_univ
+  | succ n =>
+    intro a ha b hb u v hu hv huv
+    exact feasible_mix ha hb (zero_lt_one.trans_le (feasible_first_ge_one ha))
+      (zero_lt_one.trans_le (feasible_first_ge_one hb)) hu hv huv
+
 private theorem hasDerivAt_affineList {n : ℕ} (a z : Coordinates n) (t : ℝ) :
     HasDerivAt (fun s : ℝ => a + s • z) z t := by
   simpa only [one_smul, id_eq] using ((hasDerivAt_id t).smul_const z).const_add a

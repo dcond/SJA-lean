@@ -115,7 +115,7 @@ theorem P_one (a : Coordinates 1) (ha : 0 ≤ a 0) : P a = 1 := by
 theorem D_one (a : Coordinates 1) (ha : 0 ≤ a 0) : D a = a 0 - 1 := by
   rw [D, V_one a ha, P_one a ha]
 
-private theorem mem_K_two (a x : Coordinates 2) :
+theorem mem_K_two (a x : Coordinates 2) :
     x ∈ K a ↔ x 0 ∈ Icc 0 (a 1) ∧ x 1 ∈ Icc 0 (a 1) ∧
       x 0 + x 1 ≤ a 0 + a 1 := by
   have hsingle (i : Fin 2) : (∑ j ∈ ({i} : Finset (Fin 2)), x j) ≤

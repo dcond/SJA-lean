@@ -39,6 +39,13 @@ dual infimum. Its cost equals the menu revenue and the primal supremum.
 The proof constructs the matching from the purchase-cell line charges.
 See [the statements and verification commands](REWRITING.md).
 
+## The December 21 revision
+
+`SJA.Auction.revision_main` proves the main theorem through the
+revision's Hall criterion for purchase regions. See the
+[section-by-section verification](SJA-REVISION.md) for the paper
+version, the Lean declarations, and the scope of the comparison.
+
 ## Checking the proof
 
 The project pins Lean 4.37.0 and Mathlib v4.37.0.

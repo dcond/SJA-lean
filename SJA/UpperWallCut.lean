@@ -285,12 +285,17 @@ private theorem cutResidual_pos {t G : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {i : �
   have hAlphaW : (1 + 2 * p.r * p.L t) * (W / A) ≤ α * (W / A) := by
     apply mul_le_mul_of_nonneg_right _ (div_nonneg hW₀ hi₀.le)
     exact (le_add_of_nonneg_right (mul_nonneg hσ.le hx₀) : _ ≤ α)
+  -- The lower estimate in equation `eq:up-low`, before bounding the affine term.
+  have hLower : p.intercept t - x * p.c * (2 * p.h + p.h^2 - 2 * p.r * p.L t) +
+      (1 + 2 * p.r * p.L t) * (W / A) - b / A * p.S t * ε^2 ≤ p.cutResidual t A G := by
+    unfold cutResidual
+    change _ ≤ α * G + _ - _
+    nlinarith only [hSub, hαG, hAlphaW, mul_nonneg (mul_nonneg hσ.le hc.le) (sq_nonneg x)]
   let B := b * p.intercept t + (1 + 2 * p.r * p.L t) * (W / A) - b / A * p.S t * ε^2
   have hB : B ≤ p.cutResidual t A G := by
-    unfold B cutResidual
-    change b * p.intercept t + _ - _ ≤ α * G + _ - _
-    unfold b
-    nlinarith only [hSub, hαG, hLine, hAlphaW, mul_nonneg (mul_nonneg hσ.le hc.le) (sq_nonneg x)]
+    apply le_trans _ hLower
+    unfold B b
+    nlinarith only [hLine]
   let Q := p.a^2 / p.S t
   let T := A * p.a^2 / (b * p.S t)
   have hT : 0 < T := by unfold T; positivity
