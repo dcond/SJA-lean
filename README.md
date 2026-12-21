@@ -41,14 +41,15 @@ The theorem numbers below follow the [paper](paper.pdf). Most auction results us
 | --- | --- |
 | Theorem 1 · Prices and quantity discounts | [`priceStep_existsUnique`](SJA/Auction/PriceUniqueness.lean#L210), [`PricePathSolution.quantityDiscounts`](SJA/Auction/Rewriting.lean#L77) |
 | Section 3.2 · Capping and the five-good price reversal | [`capped_outcome_eq`](SJA/Auction/QuantityRevenue.lean#L18), [`five_good_price_reversal`](SJA/Auction/CalibrationBounds.lean#L323) |
+| Section 4.2 · Active sizes | [`SizeSells`](SJA/Auction/FirstOrder.lean#L287), [`not_sizeSells_zero`](SJA/Auction/FirstOrder.lean#L290), [`sizeSells_iff`](SJA/Auction/FirstOrder.lean#L294) |
 | Theorem 2 · Hall’s condition | [`projection_matching_iff`](SJA/Auction/ProjectionMatching.lean#L62) |
 | Theorem 3 · Optimality criterion | [`discounted_menu_optimal`](SJA/Auction/OptimalityCriterion.lean#L28) |
 | Corollary 1 · Stochastic dominance | [`discounted_cell_stochastic_dominance`](SJA/Auction/OptimalityCriterion.lean#L51) |
-| Section 4.6 · Rent gains on faces and in the purchase region | [`discounted_cell_rent_gain`](SJA/Auction/FirstOrder.lean#L517) |
+| Section 4.6 · Rent gains on faces and in the purchase region | [`discounted_cell_rent_gain`](SJA/Auction/FirstOrder.lean#L521) |
 | Lemma 8 · Trade and balance | [`PricePathSolution.trade_balance`](SJA/Auction/TradeBalance.lean#L136) |
-| Section 5.1 · Trade at effective prices | [`PricePathSolution.effective_trade`](SJA/Auction/FirstOrder.lean#L486), [`PricePathSolution.active_first_order`](SJA/Auction/FirstOrder.lean#L506) |
+| Section 5.1 · Trade at effective prices | [`PricePathSolution.effective_trade`](SJA/Auction/FirstOrder.lean#L490), [`PricePathSolution.active_first_order`](SJA/Auction/FirstOrder.lean#L510) |
 | Theorem 4 · Projection inequality | [`sim_body_isoperimetric`](SJA/Auction/Rewriting.lean#L17) |
-| Section 5.2 · First-order conditions for discounted menus | [`first_order_iff_trade`](SJA/Auction/FirstOrder.lean#L414), [`optimal_of_first_order`](SJA/Auction/FirstOrder.lean#L463), [`optimal_of_first_order_all_sizes`](SJA/Auction/FirstOrder.lean#L474) |
+| Section 5.2 · First-order conditions for discounted menus | [`first_order_iff_trade`](SJA/Auction/FirstOrder.lean#L417), [`optimal_of_first_order`](SJA/Auction/FirstOrder.lean#L467), [`optimal_of_first_order_all_sizes`](SJA/Auction/FirstOrder.lean#L478) |
 | Corollary 2 · Matching under the SJA | [`PricePathSolution.activeBodyProjectionConditions`](SJA/Auction/OptimalityCriterion.lean#L67), [`projection_matching_iff`](SJA/Auction/ProjectionMatching.lean#L62) |
 | Theorem 5 · Optimality of the SJA | [`revision_main`](SJA/Auction/OptimalityCriterion.lean#L97) |
 | Corollary 3 · Uniqueness and local robustness | [`sja_outcome_unique`](SJA/Auction/OutcomeUniqueness.lean#L651), [`sja_uniqueness_and_local_robustness`](SJA/Auction/LocalRobustness.lean#L546) |
@@ -68,7 +69,7 @@ lake build
 lake env lean CheckRewriting.lean
 ```
 
-[CI](.github/workflows/lean_action_ci.yml) builds the project and runs the [axiom checks](CheckRewriting.lean). The checks require all 72 named results to depend only on `propext`, `Classical.choice` and `Quot.sound`.
+[CI](.github/workflows/lean_action_ci.yml) builds the project and runs the [axiom checks](CheckRewriting.lean). The checks require all 73 named results to depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the proofs in the Lean kernel after building, run
 

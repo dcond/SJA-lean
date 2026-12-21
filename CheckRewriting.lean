@@ -210,6 +210,10 @@ import SJA
 #guard_msgs in
 #print axioms SJA.Auction.discounted_cell_active_iff
 
+/-- info: 'SJA.Auction.not_sizeSells_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.not_sizeSells_zero
+
 /-- info: 'SJA.Auction.sizeSells_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SJA.Auction.sizeSells_iff

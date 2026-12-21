@@ -74,7 +74,7 @@ private theorem cellBlockVolume {m : ℕ} (J : Finset (Fin m)) {s : ℝ} (hs : 0
     (volume (cellCoordinates J s hs.ne' ⁻¹' (A ×ˢ C))).toReal =
       (s ^ J.card)⁻¹ * ((volume A).toReal * (volume C).toReal) := by
   rw [← Measure.map_apply (cellCoordinates J s hs.ne').measurable (hA.prod hC),
-    map_cellCoordinates J hs, Measure.smul_apply, smul_eq_mul, Measure.prod_prod,
+    map_cellCoordinates J hs, smul_apply, smul_eq_mul, Measure.prod_prod,
     ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
 
 /-- The factorisation of the volume of a purchase region for any discounted menu. -/
@@ -248,8 +248,8 @@ private theorem outside_pos {m : ℕ} {d : Coordinates m} (hd₀ : ∀ i, 0 ≤ 
   exact (hv.symm ▸ pow_pos hc (m - J.card)).trans_le
     (measureReal_mono hB (isCompact_outsideCell _ _).measure_lt_top.ne)
 
-/-- A proper bundle sells precisely when the next marginal price is positive.
-The condition is vacuous for the grand bundle. -/
+/-- A cell, including the no-purchase cell, has positive volume exactly when the next
+marginal price is positive. The condition is vacuous for the grand bundle. -/
 theorem discounted_cell_active_iff {m : ℕ} {d : Coordinates m}
     (hd₀ : ∀ i, 0 ≤ d i) (hd₁ : ∀ i, d i < 1) (hd : Antitone d)
     (J : Finset (Fin m)) :
@@ -283,21 +283,25 @@ theorem discounted_cell_active_iff {m : ℕ} {d : Coordinates m}
       exact mul_pos hV (outside_pos hd₀ hd₁ J hJ)
     exact fun h => by rw [h, ENNReal.toReal_zero] at hp; exact lt_irrefl _ hp
 
-/-- A size is active if a bundle of that size sells on a set of positive volume. -/
+/-- A size is active if a nonempty bundle of that size sells on a set of positive volume. -/
 def SizeSells {m : ℕ} (d : Coordinates m) (r : ℕ) : Prop :=
-  ∃ J : Finset (Fin m), J.card = r ∧ volume (bundleCell (partialSum d) J) ≠ 0
+  ∃ J : Finset (Fin m), J.Nonempty ∧ J.card = r ∧ volume (bundleCell (partialSum d) J) ≠ 0
+
+@[simp] theorem not_sizeSells_zero {m : ℕ} (d : Coordinates m) : ¬ SizeSells d 0 := by
+  rintro ⟨J, hj, hcard, _⟩
+  exact (Finset.card_pos.mpr hj).ne' hcard
 
 theorem sizeSells_iff {m : ℕ} {d : Coordinates m}
     (hd₀ : ∀ i, 0 ≤ d i) (hd₁ : ∀ i, d i < 1) (hd : Antitone d)
     {r : ℕ} (hr : r ≤ m) :
-    SizeSells d r ↔ ∀ h : r < m, 0 < d ⟨r, h⟩ := by
+    SizeSells d r ↔ 0 < r ∧ ∀ h : r < m, 0 < d ⟨r, h⟩ := by
   constructor
-  · rintro ⟨J, rfl, hJ⟩
-    exact (discounted_cell_active_iff hd₀ hd₁ hd J).1 hJ
-  · intro h
+  · rintro ⟨J, hj, rfl, hJ⟩
+    exact ⟨Finset.card_pos.mpr hj, (discounted_cell_active_iff hd₀ hd₁ hd J).1 hJ⟩
+  · rintro ⟨hr₀, h⟩
     obtain ⟨J, _, he⟩ := Finset.exists_subset_card_eq
       (show r ≤ (Finset.univ : Finset (Fin m)).card by simpa using hr)
-    refine ⟨J, he, (discounted_cell_active_iff hd₀ hd₁ hd J).2 ?_⟩
+    refine ⟨J, Finset.card_pos.mp (by rwa [he]), he, (discounted_cell_active_iff hd₀ hd₁ hd J).2 ?_⟩
     rwa [he]
 
 /-- Changing the price of one labelled bundle, with all other prices fixed. -/
@@ -314,15 +318,14 @@ theorem menu_first_order_iff_balance {n : ℕ} {d : Coordinates (n + 1)}
     MenuFirstOrder d ↔ ∀ r, 0 < r → ∀ hr : r ≤ n + 1, SizeSells d r →
       D (takePrefix (shortfallEntries ((n : ℝ) + 2) d) hr) = 0 := by
   constructor
-  · rintro h r hr₀ hr ⟨J, rfl, hJ⟩
-    have hj := Finset.card_pos.mp hr₀
+  · rintro h r _ hr ⟨J, hj, rfl, hJ⟩
     have he := (discounted_price_derivative hd₀ hd₁ hd hj).unique (h J hj hJ)
     have hpos := outside_pos hd₀ hd₁ J ((discounted_cell_active_iff hd₀ hd₁ hd J).1 hJ)
     exact (mul_eq_zero.mp he).resolve_left (mul_pos (by positivity) hpos).ne'
   · intro h J hj hJ
     have he := discounted_price_derivative hd₀ hd₁ hd hj
     dsimp only at he
-    rw [h J.card (Finset.card_pos.mpr hj) (card_finset_fin_le J) ⟨J, rfl, hJ⟩, mul_zero] at he
+    rw [h J.card (Finset.card_pos.mpr hj) (card_finset_fin_le J) ⟨J, hj, rfl, hJ⟩, mul_zero] at he
     exact he
 
 private theorem restricted_trade_eq {m r : ℕ} (d : Coordinates m) (hr : r ≤ m) :
@@ -363,7 +366,7 @@ theorem discounted_trade_balance {m r : ℕ} {d : Coordinates m}
       by_cases hJ : volume (bundleCell q J) ≠ 0
       · have hp := (discounted_cell_active_iff ha₀ ha₁ ha J).1 hJ hlt
         have hsell : SizeSells d J.card := (sizeSells_iff hd₀ hd₁ hd (hlt.le.trans hr)).2
-          (fun _ => hp)
+          ⟨Finset.card_pos.mpr hj, fun _ => hp⟩
         have hD : D (takePrefix (shortfallEntries s a) (card_finset_fin_le J)) = 0 :=
           hbal J.card (Finset.card_pos.mpr hj) hlt hsell
         rw [hD, mul_zero] at h
@@ -388,12 +391,12 @@ theorem discounted_trade_balance {m r : ℕ} {d : Coordinates m}
       refine (trade_weight_eq_sum_cells a ha₁ s).trans ?_
       change (∑ J ∈ Finset.univ.erase (∅ : Finset (Fin (k + 1))), w J) = w U
       apply Finset.sum_eq_single_of_mem U
-      · exact Finset.mem_erase.mpr ⟨Finset.nonempty_iff_ne_empty.mp
+      · exact Finset.mem_erase.mpr ⟨Finset.ne_empty_iff_nonempty.mpr
           (Finset.card_pos.mp (by omega)), Finset.mem_univ _⟩
       · intro J hJ hne
         have hlt : J.card < U.card := Finset.card_lt_card
           (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ J, hne⟩)
-        exact hw J (Finset.nonempty_iff_ne_empty.mpr (Finset.mem_erase.mp hJ).1) (hlt.trans_eq hU)
+        exact hw J (Finset.ne_empty_iff_nonempty.mp (Finset.mem_erase.mp hJ).1) (hlt.trans_eq hU)
     have hu : w U = (s / s ^ (k + 1)) * D (takePrefix (shortfallEntries s d) hr) := by
       have h := discounted_cell_contribution ha₀ ha hs U
       rw [full_outside _ U hU, volume_unitCube, ENNReal.toReal_one, mul_one] at h
@@ -450,7 +453,8 @@ theorem projections_of_first_order {n : ℕ} {d : Coordinates (n + 1)}
   intro J j hj hv
   let hle : j + 1 ≤ n + 1 := hj ▸ card_finset_fin_le J
   let b := takePrefix (shortfallEntries s d) hle
-  have he : D b = 0 := hb _ (Nat.succ_pos j) hle ⟨J, hj, hv⟩
+  have hJ : J.Nonempty := Finset.card_pos.mp (by rw [hj]; exact Nat.succ_pos j)
+  have he : D b = 0 := hb _ (Nat.succ_pos j) hle ⟨J, hJ, hj, hv⟩
   have hpos (i : Fin (j + 1)) : 0 < b i := mul_pos hs (sub_pos.mpr (hd₁ _))
   have hsort : Sorted b :=
     ⟨fun i => (hpos i).le, fun _ _ h => mul_le_mul_of_nonneg_left
@@ -497,8 +501,8 @@ theorem PricePathSolution.effective_trade {a : ℕ → ℝ} {m r : ℕ}
   · have hn := s.deficiency_effective_nonnegative ha he hr₀ hr
     rw [h] at hn
     exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hn hp)
-  · rintro ⟨J, rfl, hJ⟩
-    rw [s.deficiency_active_eq_zero ha he J (Finset.card_pos.mp hr₀) hJ] at h
+  · rintro ⟨J, hj, rfl, hJ⟩
+    rw [s.deficiency_active_eq_zero ha he J hj hJ] at h
     exact sub_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_left hp.ne')
 
 /-- In particular, changing the price of a single active SJA bundle has
