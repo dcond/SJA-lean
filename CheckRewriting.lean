@@ -189,3 +189,103 @@ import SJA
 /-- info: 'SJA.Auction.zero_goods_local_robustness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SJA.Auction.zero_goods_local_robustness
+
+/-- info: 'SJA.Auction.discounted_cell_volume' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_volume
+
+/-- info: 'SJA.Auction.discounted_cell_area' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_area
+
+/-- info: 'SJA.Auction.discounted_cell_contribution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_contribution
+
+/-- info: 'SJA.Auction.discounted_price_derivative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_price_derivative
+
+/-- info: 'SJA.Auction.discounted_cell_active_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_active_iff
+
+/-- info: 'SJA.Auction.sizeSells_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.sizeSells_iff
+
+/-- info: 'SJA.Auction.menu_first_order_iff_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.menu_first_order_iff_balance
+
+/-- info: 'SJA.Auction.discounted_trade_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_trade_balance
+
+/-- info: 'SJA.Auction.first_order_iff_trade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.first_order_iff_trade
+
+/-- info: 'SJA.Auction.projections_of_first_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.projections_of_first_order
+
+/-- info: 'SJA.Auction.optimal_of_first_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.optimal_of_first_order
+
+/-- info: 'SJA.Auction.optimal_of_first_order_all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.optimal_of_first_order_all_sizes
+
+/-- info: 'SJA.Auction.prefix_price_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.prefix_price_formula
+
+/-- info: 'SJA.Auction.price_increments_at_threshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.price_increments_at_threshold
+
+/-- info: 'SJA.Auction.capped_outcome_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.capped_outcome_eq
+
+/-- info: 'SJA.Auction.weightedRevenue_by_quantity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.weightedRevenue_by_quantity
+
+/-- info: 'SJA.Auction.optimal_revenue_by_quantity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.optimal_revenue_by_quantity
+
+/-- info: 'SJA.Auction.PricePathSolution.effective_trade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.PricePathSolution.effective_trade
+
+/-- info: 'SJA.Auction.PricePathSolution.active_first_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.PricePathSolution.active_first_order
+
+/-- info: 'SJA.Auction.StrictCalibratedSequence.unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.StrictCalibratedSequence.unique
+
+/-- info: 'SJA.Auction.price_falls_at_crossing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.price_falls_at_crossing
+
+/-- info: 'SJA.Auction.CalibrationBounds.calibrated_decimals' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.CalibrationBounds.calibrated_decimals
+
+/-- info: 'SJA.Auction.CalibrationBounds.five_good_price_reversal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.CalibrationBounds.five_good_price_reversal
+
+/-- info: 'SJA.Auction.eq_calibrated_of_equal_partials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.eq_calibrated_of_equal_partials
+
+/-- info: 'SJA.Auction.discounted_cell_rent_gain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.discounted_cell_rent_gain

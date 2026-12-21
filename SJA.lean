@@ -69,3 +69,7 @@ public import SJA.Auction.BundlePriceVariation
 public import SJA.Auction.IdenticalGoods
 public import SJA.Auction.SmallMarkets
 public import SJA.Auction.TwoGoodMatching
+public import SJA.Auction.FirstOrder
+public import SJA.Auction.PriceOrder
+public import SJA.Auction.QuantityRevenue
+public import SJA.Auction.CalibrationBounds
