@@ -2,13 +2,14 @@ module
 
 public import SJA.DeformationVariation
 public import SJA.VariationCorollaries
+import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
 
 @[expose] public section
 
 open MeasureTheory MvPolynomial Set
-open scoped BigOperators Interval Topology
+open scoped BigOperators ContDiff Interval Topology
 
 namespace SJA
 
@@ -82,16 +83,20 @@ def rescaledPhi {n : ℕ} (a : Coordinates n) (t : ℝ) (z : Coordinates n) : �
   eval (fun i : Option (Fin n) => i.elim t z) (rescaledPhiPolynomial a)
 
 theorem contDiff_eval_optionPolynomial {n : ℕ} (p : MvPolynomial (Option (Fin n)) ℝ) :
-    ContDiff ℝ ⊤ (fun x : ℝ × Coordinates n => eval (fun i => i.elim x.1 x.2) p) := by
-  apply (contDiff_eval_mvPolynomial p).comp
-  apply contDiff_pi.2
+    ContDiff ℝ ω (fun x : ℝ × Coordinates n => eval (fun i => i.elim x.1 x.2) p) := by
+  apply contDiff_omega_iff_analyticOnNhd.2
+  intro x _
+  rw [← show (fun x : ℝ × Coordinates n => aeval (fun i => i.elim x.1 x.2) p) =
+    (fun x => eval (fun i => i.elim x.1 x.2) p) from funext fun _ => congrFun (MvPolynomial.aeval_eq_eval _) p]
+  apply AnalyticAt.aeval_mvPolynomial
   intro i
   cases i with
-  | none => exact contDiff_fst
-  | some i => exact (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp contDiff_snd
+  | none => exact (contDiffAt_fst (n := ω)).analyticAt
+  | some i => exact ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).contDiffAt.comp x
+      (contDiffAt_snd (n := ω))).analyticAt
 
 theorem contDiff_rescaledPhi {n : ℕ} (a : Coordinates n) :
-    ContDiff ℝ ⊤ (fun p : ℝ × Coordinates n => rescaledPhi a p.1 p.2) :=
+    ContDiff ℝ ω (fun p : ℝ × Coordinates n => rescaledPhi a p.1 p.2) :=
   contDiff_eval_optionPolynomial (rescaledPhiPolynomial a)
 
 private theorem rescaledPhi_eq_pieces {n : ℕ} (a z : Coordinates n) (t : ℝ) :

@@ -43,22 +43,39 @@ private theorem exists_selected_finset {m : ℕ} {J S : Finset (Fin m)} (hS : S 
     have he : emb i = j := congrArg Subtype.val ((J.orderIsoOfFin rfl).apply_symm_apply ⟨j, hS hj⟩)
     exact ⟨i, he.symm ▸ hj, he⟩
 
-private theorem PricePathSolution.partialSum_increments_formula {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
-    (s : PricePathSolution a e m) {j : ℕ} (hj : j ≤ m) :
-    partialSum s.increments j = ((j : ℝ) * e - partialSum (s.entries m) j) / e := by
-  rw [← partialSum_takePrefix s.increments hj le_rfl, partialSum_top]
-  change (∑ i : Fin j, (e - takePrefix (s.entries m) hj i) / e) = _
-  rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul, ← partialSum_top, partialSum_takePrefix _ hj le_rfl]
+/-- The shortfall list associated with the marginal prices of a menu. -/
+def shortfallEntries {m : ℕ} (e : ℝ) (d : Coordinates m) : Coordinates m :=
+  fun i => e * (1 - d i)
 
-private theorem selected_constraint_iff {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
-    (s : PricePathSolution a e m) (he : 0 < e) (J : Finset (Fin m))
+private theorem partialSum_shortfallEntries {e : ℝ} {m : ℕ}
+    (d : Coordinates m) (he : e ≠ 0) {j : ℕ} (hj : j ≤ m) :
+    partialSum d j = ((j : ℝ) * e - partialSum (shortfallEntries e d) j) / e := by
+  rw [← partialSum_takePrefix d hj le_rfl, partialSum_top,
+    ← partialSum_takePrefix (shortfallEntries e d) hj le_rfl, partialSum_top]
+  have hconst : (∑ _ : Fin j, e) = (j : ℝ) * e := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [← hconst, ← Finset.sum_sub_distrib, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  change d (Fin.castLE hj i) = (e - e * (1 - d (Fin.castLE hj i))) / e
+  field_simp
+  ring
+
+theorem PricePathSolution.shortfallEntries_eq {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
+    (s : PricePathSolution a e m) (he : e ≠ 0) : shortfallEntries e s.increments = s.entries m := by
+  funext i
+  change e * (1 - (e - s.entries m i) / e) = s.entries m i
+  field_simp
+  ring
+
+private theorem selected_constraint_iff {e : ℝ} {m : ℕ}
+    (d : Coordinates m) (he : 0 < e) (J : Finset (Fin m))
     (u : Coordinates J.card) (z : Coordinates (m - J.card)) (A : Finset (Fin J.card)) :
     let S := A.map (J.orderEmbOfFin rfl).toEmbedding
     let x := blockPoint J (complementIndexEquiv J) (fun i => 1 - u i / e) z
-    (partialSum s.increments J.card - partialSum s.increments (J.card - S.card) ≤ ∑ i ∈ S, x i) ↔
-      (∑ i ∈ A, u i) ≤ partialSum (takePrefix (s.entries m) (card_finset_fin_le J)) J.card -
-          partialSum (takePrefix (s.entries m) (card_finset_fin_le J)) (J.card - A.card) := by
+    (partialSum d J.card - partialSum d (J.card - S.card) ≤ ∑ i ∈ S, x i) ↔
+      (∑ i ∈ A, u i) ≤ partialSum (takePrefix (shortfallEntries e d) (card_finset_fin_le J)) J.card -
+          partialSum (takePrefix (shortfallEntries e d) (card_finset_fin_le J)) (J.card - A.card) := by
   dsimp only
   rw [Finset.card_map, Finset.sum_map]
   have hcoord (i : Fin J.card) : blockPoint J (complementIndexEquiv J) (fun i => 1 - u i / e) z
@@ -68,43 +85,42 @@ private theorem selected_constraint_iff {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
       ((J.orderEmbOfFin rfl).toEmbedding i)) = ((A.card : ℝ) * e - ∑ i ∈ A, u i) / e := by
     simp only [hcoord, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, ← Finset.sum_div]
     field_simp
-  rw [hsum, s.partialSum_increments_formula (card_finset_fin_le J),
-    s.partialSum_increments_formula ((Nat.sub_le _ _).trans (card_finset_fin_le J)), ← sub_div,
+  rw [hsum, partialSum_shortfallEntries d he.ne' (card_finset_fin_le J),
+    partialSum_shortfallEntries d he.ne' ((Nat.sub_le _ _).trans (card_finset_fin_le J)), ← sub_div,
     div_le_div_iff_of_pos_right he, partialSum_takePrefix _ _ le_rfl, partialSum_takePrefix _ _ (Nat.sub_le _ _),
     Nat.cast_sub (card_finset_fin_le A)]
   constructor <;> intro h <;> linarith only [h]
 
 /-- The factorization in equation `auc-factor`. In the selected block the
 coordinates are `e (1 - xᵢ)`, and the complement is left in buyer coordinates. -/
-theorem blockPoint_mem_bundleCell_iff {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
-    (s : PricePathSolution a e m) (ha : StrictCalibratedSequence a) (he : 1 ≤ e)
+theorem blockPoint_mem_bundleCell_iff_of_discounts {e : ℝ} {m : ℕ}
+    (d : Coordinates m) (hd₀ : ∀ i, 0 ≤ d i) (hd : Antitone d) (he : 0 < e)
     (J : Finset (Fin m)) (u : Coordinates J.card) (z : Coordinates (m - J.card)) :
     blockPoint J (complementIndexEquiv J) (fun i => 1 - u i / e) z ∈
-        bundleCell (partialSum s.increments) J ↔
-      u ∈ K (takePrefix (s.entries m) (card_finset_fin_le J)) ∧
-        z ∈ outsideCell (partialSum s.increments) J := by
+        bundleCell (partialSum d) J ↔
+      u ∈ K (takePrefix (shortfallEntries e d) (card_finset_fin_le J)) ∧
+        z ∈ outsideCell (partialSum d) J := by
   let x := blockPoint J (complementIndexEquiv J) (fun i => 1 - u i / e) z
-  have he' : 0 < e := zero_lt_one.trans_le he
   have hsum (T : Finset (Fin m)) (hT : Disjoint J T) :
       (∑ i ∈ T, x i) = ∑ i ∈ T, blockPoint J (complementIndexEquiv J) 0 z i := by
     apply Finset.sum_congr rfl
     intro i hi
     have hni : i ∉ J := fun h => Finset.disjoint_left.1 hT h hi
     simp only [x, blockPoint_apply_notMem hni]
-  rw [mem_bundleCell_iff_add_remove (s.increments_antitone ha he)]
+  rw [mem_bundleCell_iff_add_remove hd]
   constructor
   · rintro ⟨hx, hr, hadd⟩
     refine ⟨⟨fun i => ?_, fun A => ?_⟩, ⟨⟨fun j => ?_, fun j => ?_⟩, fun T hT => ?_⟩⟩
     · have h := hx.2 ((J.orderIsoOfFin rfl) i).val
       rw [blockPoint_apply_selected] at h
       have hdiv : 0 ≤ u i / e := by linarith only [h]
-      simpa only [zero_mul] using (le_div_iff₀ he').1 hdiv
+      simpa only [zero_mul] using (le_div_iff₀ he).1 hdiv
     · let S := A.map (J.orderEmbOfFin rfl).toEmbedding
       have hS : S ⊆ J := by
         intro j hj
         obtain ⟨i, _, rfl⟩ := Finset.mem_map.1 hj
         exact ((J.orderIsoOfFin rfl) i).property
-      exact (selected_constraint_iff s he' J u z A).1 (hr S hS)
+      exact (selected_constraint_iff d he J u z A).1 (hr S hS)
     · have h := hx.1 ((complementIndexEquiv J).symm j).val
       rwa [blockPoint_apply_free] at h
     · have h := hx.2 ((complementIndexEquiv J).symm j).val
@@ -113,21 +129,35 @@ theorem blockPoint_mem_bundleCell_iff {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
       exact hadd T hT
   · rintro ⟨hu, hz, hza⟩
     have he_u (i : Fin J.card) : u i ≤ e := coordinate_le_cap_of_mem_K hu
-      (fun j => pricePath_le_cap a e _ m m (Fin.castLE (card_finset_fin_le J) j)) i
+      (fun j => by
+        change e * (1 - d (Fin.castLE (card_finset_fin_le J) j)) ≤ e
+        exact mul_le_of_le_one_right he.le (sub_le_self _ (hd₀ _))) i
     have hc (i : Fin m) : x i ∈ Icc (0 : ℝ) 1 := by
       by_cases hi : i ∈ J
       · dsimp only [x]
         rw [blockPoint_apply_mem hi]
-        exact ⟨sub_nonneg.2 ((div_le_one he').2 (he_u _)), sub_le_self _ (div_nonneg (hu.1 _) he'.le)⟩
+        exact ⟨sub_nonneg.2 ((div_le_one he).2 (he_u _)), sub_le_self _ (div_nonneg (hu.1 _) he.le)⟩
       · dsimp only [x]
         rw [blockPoint_apply_notMem hi]
         exact ⟨hz.1 _, hz.2 _⟩
     refine ⟨⟨fun i => (hc i).1, fun i => (hc i).2⟩, ?_, fun T hT => ?_⟩
     · intro S hS
       obtain ⟨A, rfl⟩ := exists_selected_finset hS
-      exact (selected_constraint_iff s he' J u z A).2 (hu.2 A)
+      exact (selected_constraint_iff d he J u z A).2 (hu.2 A)
     · rw [hsum T hT]
       exact hza T hT
+
+theorem blockPoint_mem_bundleCell_iff {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
+    (s : PricePathSolution a e m) (ha : StrictCalibratedSequence a) (he : 1 ≤ e)
+    (J : Finset (Fin m)) (u : Coordinates J.card) (z : Coordinates (m - J.card)) :
+    blockPoint J (complementIndexEquiv J) (fun i => 1 - u i / e) z ∈
+        bundleCell (partialSum s.increments) J ↔
+      u ∈ K (takePrefix (s.entries m) (card_finset_fin_le J)) ∧
+        z ∈ outsideCell (partialSum s.increments) J := by
+  have he₀ := zero_lt_one.trans_le he
+  simpa only [s.shortfallEntries_eq he₀.ne'] using
+    blockPoint_mem_bundleCell_iff_of_discounts s.increments
+      (fun i => (s.increments_bounds ha he i).1) (s.increments_antitone ha he) he₀ J u z
 
 end
 

@@ -8,7 +8,7 @@ import Mathlib.Tactic
 @[expose] public section
 
 open Filter MvPolynomial Set
-open scoped Topology
+open scoped ContDiff Topology
 
 namespace SJA
 namespace Path
@@ -29,7 +29,7 @@ theorem continue_at {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha'
   let lastEntry (t : ℝ) := a (Fin.last n) + t * z t
   have hOldEntries (t : ℝ) : a + t • old t = Fin.snoc (p.entries t) (lastEntry t) :=
     p.entries_snoc_displacement t (z t)
-  have hOldData (t : ℝ) (ht : t ∈ Ico 0 T) : ContDiffAt ℝ 2 old t ∧ (0 < t →
+  have hOldData (t : ℝ) (ht : t ∈ Ico 0 T) : ContDiffAt ℝ ω old t ∧ (0 < t →
       OrderedDeformation a (a + t • old t) ∧ Phi a t (a + t • old t) = 0) := by
     let r := (t + T) / 2
     have htr : t < r := by dsimp [r]; linarith [ht.2]
@@ -47,13 +47,14 @@ theorem continue_at {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha'
   have hpair : Tendsto (fun t : ℝ => (t, lastEntry t)) (𝓝[<] T) (𝓝 (T, c)) :=
     (tendsto_id.mono_left nhdsWithin_le_nhds).prodMk_nhds hlim
   let F (s : ℝ × ℝ) := eval (fun i => i.elim s.1 (Fin.snoc (p.entries s.1) s.2)) (phiPolynomial a)
-  have hp := p.contDiffAt_entries (Ioc_subset_Icc_self hT)
+  have hp : ContDiffAt ℝ ω p.entries T :=
+    (p.analyticAt_entries (Ioc_subset_Icc_self hT)).contDiffAt
   have hF : ContinuousAt F (T, c) := by
-    have hfst : ContDiffAt ℝ 2 (Prod.fst : ℝ × ℝ → ℝ) (T, c) := contDiffAt_fst
-    have hs : ContDiffAt ℝ 2 (fun x : ℝ × ℝ => p.entries x.1) (T, c) := by
+    have hfst : ContDiffAt ℝ ω (Prod.fst : ℝ × ℝ → ℝ) (T, c) := contDiffAt_fst
+    have hs : ContDiffAt ℝ ω (fun x : ℝ × ℝ => p.entries x.1) (T, c) := by
       have h := hp.comp (T, c) hfst
       exact h
-    have hB : ContDiffAt ℝ 2 (fun x : ℝ × ℝ => @Fin.snoc n (fun _ => ℝ) (p.entries x.1) x.2) (T, c) :=
+    have hB : ContDiffAt ℝ ω (fun x : ℝ × ℝ => @Fin.snoc n (fun _ => ℝ) (p.entries x.1) x.2) (T, c) :=
       contDiffAt_snoc hs contDiffAt_snd
     have harg : ContinuousAt (fun x : ℝ × ℝ => (x.1, @Fin.snoc n (fun _ => ℝ) (p.entries x.1) x.2)) (T, c) :=
       continuous_fst.continuousAt.prodMk hB.continuousAt
@@ -96,12 +97,12 @@ theorem continue_at {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha'
       unfold lastEntry
       exact (eq_div_iff hpos.ne').2 (by ring)
     · rw [ite_eq_right ht]
-  have hnextAt : ContDiffAt ℝ 2 next T :=
+  have hnextAt : ContDiffAt ℝ ω next T :=
     (contDiffAt_snoc (p.smooth T (Ioc_subset_Icc_self hT))
       ((hdg.sub contDiffAt_const).div contDiffAt_id hT.1.ne')).congr_of_eventuallyEq hnextGerm
-  have hafter : ∀ᶠ t in 𝓝 T, T ≤ t → ContDiffAt ℝ 2 next t ∧
+  have hafter : ∀ᶠ t in 𝓝 T, T ≤ t → ContDiffAt ℝ ω next t ∧
       OrderedDeformation a (a + t • next t) ∧ Phi a t (a + t • next t) = 0 := by
-    filter_upwards [hnextAt.eventually (by norm_num), hsolve, Ioi_mem_nhds hT.1] with t hd hs hpos ht
+    filter_upwards [hnextAt.eventually (by simp), hsolve, Ioi_mem_nhds hT.1] with t hd hs hpos ht
     refine ⟨hd, ?_⟩
     have he : a + t • next t = Fin.snoc (p.entries t) (g t) := by
       change a + t • Fin.snoc (p.displacement t) (w t) = _
@@ -119,7 +120,7 @@ theorem continue_at {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha'
   have hU1 : U ≤ 1 := min_le_left _ _
   have hUδ : U ≤ δ := min_le_right _ _
   have hData (t : ℝ) (ht : t ∈ Icc 0 U) :
-      ContDiffAt ℝ 2 next t ∧ (0 < t → OrderedDeformation a (a + t • next t) ∧ Phi a t (a + t • next t) = 0) := by
+      ContDiffAt ℝ ω next t ∧ (0 < t → OrderedDeformation a (a + t • next t) ∧ Phi a t (a + t • next t) = 0) := by
     rcases lt_trichotomy t T with hlt | rfl | hgt
     · have hnear : ∀ᶠ s in 𝓝 t, s < T := Iio_mem_nhds hlt
       have hs : next =ᶠ[𝓝 t] old := hnear.mono fun s hs => by

@@ -9,15 +9,15 @@ import Mathlib.Tactic
 @[expose] public section
 
 open Filter MvPolynomial Set
-open scoped BigOperators Topology
+open scoped BigOperators ContDiff Topology
 
 namespace SJA
 
 noncomputable section
 
 private theorem exists_implicit_real {f : ℝ × ℝ → ℝ} {t x d : ℝ}
-    (hf : ContDiffAt ℝ 2 f (t, x)) (hd : HasDerivAt (fun r => f (t, r)) d x) (hd0 : d ≠ 0) :
-    ∃ g : ℝ → ℝ, g t = x ∧ ContDiffAt ℝ 2 g t ∧
+    (hf : ContDiffAt ℝ ω f (t, x)) (hd : HasDerivAt (fun r => f (t, r)) d x) (hd0 : d ≠ 0) :
+    ∃ g : ℝ → ℝ, g t = x ∧ ContDiffAt ℝ ω g t ∧
       (∀ᶠ s in 𝓝 t, f (s, g s) = f (t, x)) ∧
       (∀ᶠ p in 𝓝 (t, x), f p = f (t, x) ↔ g p.1 = p.2) := by
   let A := fderiv ℝ f (t, x) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
@@ -39,18 +39,18 @@ private theorem exists_implicit_real {f : ℝ × ℝ → ℝ} {t x d : ℝ}
     hf.contDiffAt_implicitFunction (by norm_num) hInv, hf.eventually_apply_implicitFunction (by norm_num) hInv,
     hf.eventually_apply_eq_iff_implicitFunction (by norm_num) hInv⟩
 
-theorem contDiffAt_snoc {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {b : E → Coordinates n} {c : E → ℝ} {x : E} (hb : ContDiffAt ℝ 2 b x) (hc : ContDiffAt ℝ 2 c x) :
-    ContDiffAt ℝ 2 (fun p => @Fin.snoc n (fun _ => ℝ) (b p) (c p)) x := by
+theorem contDiffAt_snoc {n : ℕ} {k : ℕ∞ω} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {b : E → Coordinates n} {c : E → ℝ} {x : E} (hb : ContDiffAt ℝ k b x) (hc : ContDiffAt ℝ k c x) :
+    ContDiffAt ℝ k (fun p => @Fin.snoc n (fun _ => ℝ) (b p) (c p)) x := by
   apply contDiffAt_pi.2
   intro i
   cases i using Fin.lastCases with
   | last => simpa only [Fin.snoc_last] using hc
   | cast i => simpa only [Fin.snoc_castSucc] using contDiffAt_pi.1 hb i
 
-theorem contDiffAt_partialSum {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {b : E → Coordinates n} {x : E} (hb : ContDiffAt ℝ 2 b x) (j : ℕ) :
-    ContDiffAt ℝ 2 (fun p => partialSum (b p) j) x := by
+theorem contDiffAt_partialSum {n : ℕ} {k : ℕ∞ω} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {b : E → Coordinates n} {x : E} (hb : ContDiffAt ℝ k b x) (j : ℕ) :
+    ContDiffAt ℝ k (fun p => partialSum (b p) j) x := by
   unfold partialSum
   apply ContDiffAt.sum
   intro i _
@@ -63,22 +63,22 @@ theorem contDiffAt_partialSum {n : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
 /-- Start the next scaled row by applying the implicit function theorem at zero.
 The previous rows are specified by the increments of their scaled displacements. -/
 theorem path_start {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha' : StrictlySorted a)
-    {z : ℝ → Coordinates n} (hz : ContDiffAt ℝ 2 z 0) (hstart : ∀ j ≤ n, partialSum (z 0) j = rowScale a j) :
-    ∃ ell : ℝ → ℝ, ell 0 = rowScale a (n + 1) ∧ ContDiffAt ℝ 2 ell 0 ∧
+    {z : ℝ → Coordinates n} (hz : ContDiffAt ℝ ω z 0) (hstart : ∀ j ≤ n, partialSum (z 0) j = rowScale a j) :
+    ∃ ell : ℝ → ℝ, ell 0 = rowScale a (n + 1) ∧ ContDiffAt ℝ ω ell 0 ∧
       ∀ᶠ t in 𝓝[>] (0 : ℝ),
         let b := a + t • Fin.snoc (z t) (ell t - partialSum (z t) n)
         OrderedDeformation a b ∧ Phi a t b = 0 := by
   let s := rowScale a (n + 1)
   let Z (p : ℝ × ℝ) : Coordinates (n + 1) := Fin.snoc (z p.1) (p.2 - partialSum (z p.1) n)
   let F (p : ℝ × ℝ) := rescaledPhi a p.1 (Z p)
-  have hZ : ContDiffAt ℝ 2 Z (0, s) := by
-    have hprev : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => z p.1) (0, s) :=
+  have hZ : ContDiffAt ℝ ω Z (0, s) := by
+    have hprev : ContDiffAt ℝ ω (fun p : ℝ × ℝ => z p.1) (0, s) :=
       hz.comp (0, s) contDiffAt_fst
     exact contDiffAt_snoc hprev (contDiffAt_snd.sub (contDiffAt_partialSum hprev n))
-  have harg : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (p.1, Z p)) (0, s) := contDiffAt_fst.prodMk hZ
-  have hrescale : ContDiffAt ℝ 2 (fun p : ℝ × Coordinates (n + 1) => rescaledPhi a p.1 p.2) (0, Z (0, s)) :=
-    (contDiff_rescaledPhi a).contDiffAt.of_le le_top
-  have hF : ContDiffAt ℝ 2 F (0, s) := by
+  have harg : ContDiffAt ℝ ω (fun p : ℝ × ℝ => (p.1, Z p)) (0, s) := contDiffAt_fst.prodMk hZ
+  have hrescale : ContDiffAt ℝ ω (fun p : ℝ × Coordinates (n + 1) => rescaledPhi a p.1 p.2) (0, Z (0, s)) :=
+    (contDiff_rescaledPhi a).contDiffAt
+  have hF : ContDiffAt ℝ ω F (0, s) := by
     have h := hrescale.comp (0, s) harg
     exact h
   have hd : HasDerivAt (fun ell => F (0, ell)) (s * Q a) s := hasDerivAt_rescaledPhi_last_zero ha (z 0)
@@ -120,21 +120,21 @@ theorem path_start {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha' 
 /-- At an ordered limit, the last entry extends locally and is unique among
 solutions close to the limit. -/
 theorem path_continue_local {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha' : StrictlySorted a)
-    {b : ℝ → Coordinates n} {T c : ℝ} (hb : ContDiffAt ℝ 2 b T)
+    {b : ℝ → Coordinates n} {T c : ℝ} (hb : ContDiffAt ℝ ω b T)
     (hord : OrderedDeformation a (Fin.snoc (b T) c)) (hroot : Phi a T (Fin.snoc (b T) c) = 0)
     (hprev : ∀ i : Fin n, Phi (takePrefix a (Nat.succ_le_succ i.isLt.le)) T
       (takePrefix (Fin.snoc (b T) c) (Nat.succ_le_succ i.isLt.le)) = 0) :
-    ∃ g : ℝ → ℝ, g T = c ∧ ContDiffAt ℝ 2 g T ∧
+    ∃ g : ℝ → ℝ, g T = c ∧ ContDiffAt ℝ ω g T ∧
       (∀ᶠ s in 𝓝 T, OrderedDeformation a (Fin.snoc (b s) (g s)) ∧ Phi a s (Fin.snoc (b s) (g s)) = 0) ∧
       (∀ᶠ p in 𝓝 (T, c), Phi a p.1 (Fin.snoc (b p.1) p.2) = 0 ↔ g p.1 = p.2) := by
   let B (p : ℝ × ℝ) : Coordinates (n + 1) := Fin.snoc (b p.1) p.2
   let F (p : ℝ × ℝ) := eval (fun i => i.elim p.1 (B p)) (phiPolynomial a)
-  have hB : ContDiffAt ℝ 2 B (T, c) := contDiffAt_snoc (hb.comp (T, c) contDiffAt_fst) contDiffAt_snd
-  have hpair : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (p.1, B p)) (T, c) := contDiffAt_fst.prodMk hB
-  have hpoly : ContDiffAt ℝ 2 (fun p : ℝ × Coordinates (n + 1) =>
+  have hB : ContDiffAt ℝ ω B (T, c) := contDiffAt_snoc (hb.comp (T, c) contDiffAt_fst) contDiffAt_snd
+  have hpair : ContDiffAt ℝ ω (fun p : ℝ × ℝ => (p.1, B p)) (T, c) := contDiffAt_fst.prodMk hB
+  have hpoly : ContDiffAt ℝ ω (fun p : ℝ × Coordinates (n + 1) =>
       eval (fun i => i.elim p.1 p.2) (phiPolynomial a)) (T, B (T, c)) :=
-    (contDiff_eval_optionPolynomial (phiPolynomial a)).contDiffAt.of_le le_top
-  have hF : ContDiffAt ℝ 2 F (T, c) := by
+    (contDiff_eval_optionPolynomial (phiPolynomial a)).contDiffAt
+  have hF : ContDiffAt ℝ ω F (T, c) := by
     have h := hpoly.comp (T, c) hpair
     exact h
   have hNear : ∀ᶠ p in 𝓝 (T, c), OrderedDeformation a (B p) :=

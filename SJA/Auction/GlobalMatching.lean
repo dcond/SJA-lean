@@ -107,17 +107,23 @@ theorem faceWeight_eq_sum_cellArea {n : ℕ} {d : Coordinates (n + 1)} (hd : ∀
   rw [← Finset.sum_filter]
   simp
 
-theorem PricePathSolution.exists_global_matching {a : ℕ → ℝ} {n : ℕ}
-    (s : PricePathSolution a ((n : ℝ) + 2) (n + 1)) (ha : StrictCalibratedSequence a) :
+/-- Assemble cell matchings for a menu with marginal prices below one.
+The zero plan is assigned to the exclusion cell. -/
+theorem exists_global_matching_of_cell_matchings {n : ℕ} (d : Coordinates (n + 1))
+    (hd : ∀ i, d i < 1)
+    (hcell : ∀ J : Finset (Fin (n + 1)), J.Nonempty →
+      ∃ γ : Measure (Coordinates (n + 1) × Coordinates (n + 1)),
+        IsFiniteMeasure γ ∧ γ (cellPairs (partialSum d) J)ᶜ = 0 ∧
+        γ.map Prod.fst = cellArea (partialSum d) J ∧
+        γ.map Prod.snd = ENNReal.ofReal ((n : ℝ) + 2) • volume.restrict (bundleCell (partialSum d) J)) :
     ∃ γ : Measure (Coordinates (n + 1) × Coordinates (n + 1)), IsFiniteMeasure γ ∧
-      γ (auctionPairs n (partialSum s.increments))ᶜ = 0 ∧ γ.map Prod.fst = faceWeight n ∧
-      γ.map Prod.snd + exclusionWeight n (partialSum s.increments) = bulkWeight n := by
+      γ (auctionPairs n (partialSum d))ᶜ = 0 ∧ γ.map Prod.fst = faceWeight n ∧
+      γ.map Prod.snd + exclusionWeight n (partialSum d) = bulkWeight n := by
   classical
   let m := n + 1
   let e := (n : ℝ) + 2
-  let q := partialSum s.increments
-  have he : 1 ≤ e := by dsimp [e]; linarith [Nat.cast_nonneg (α := ℝ) n]
-  have hcell (J : Finset (Fin m)) : ∃ γ : Measure (Coordinates m × Coordinates m),
+  let q := partialSum d
+  have hcell' (J : Finset (Fin m)) : ∃ γ : Measure (Coordinates m × Coordinates m),
       IsFiniteMeasure γ ∧ γ (cellPairs q J)ᶜ = 0 ∧ γ.map Prod.fst = cellArea q J ∧
       γ.map Prod.snd =
         if J = ∅ then 0 else ENNReal.ofReal e • volume.restrict (bundleCell q J) := by
@@ -125,42 +131,15 @@ theorem PricePathSolution.exists_global_matching {a : ℕ → ℝ} {n : ℕ}
     · subst J
       exact ⟨0, inferInstance, by simp, by simp [cellArea], by simp⟩
     rw [ite_eq_right hJ]
-    have hj := card_finset_fin_le J
-    have hj₀ : 0 < J.card := Finset.card_pos.2 (Finset.ne_empty_iff_nonempty.1 hJ)
-    by_cases hgood : J.card = m ∨ s.reduction J.card < s.reduction m
-    · have hb : Feasible (takePrefix (s.entries m) hj) ∧ D (takePrefix (s.entries m) hj) = 0 := by
-        rcases hgood with heq | hlt
-        · have hfull (k : ℕ) (hk : k ≤ m) (hkm : k = m) :
-              Feasible (takePrefix (s.entries m) hk) ∧ D (takePrefix (s.entries m) hk) = 0 := by
-            subst k
-            exact ⟨s.feasible_entries ha he le_rfl, s.deficiency_eq_zero _ (Nat.succ_pos n) le_rfl⟩
-          exact hfull _ hj heq
-        · have h := s.prefix_calibrated_of_lt ha he hj le_rfl hlt
-          exact ⟨h.feasible, h.2 _ hj₀ le_rfl⟩
-      exact exists_cell_matching_of_balance s ha he J (Finset.ne_empty_iff_nonempty.1 hJ) hb.1 hb.2
-    · push Not at hgood
-      have hjm : J.card < m := lt_of_le_of_ne hj hgood.1
-      have hq : q J.card = q m := by
-        change partialSum s.increments J.card = partialSum s.increments m
-        rw [s.partialSum_increments ha he hj, s.partialSum_increments ha he le_rfl, min_self]
-        exact min_eq_right (div_le_div_of_nonneg_right hgood.2 (zero_le_one.trans he))
-      refine ⟨0, inferInstance, by simp, ?_, ?_⟩
-      · simp only [Measure.map_zero, cellArea]
-        symm
-        apply Finset.sum_eq_zero
-        intro i hi
-        unfold lineArea
-        rw [Measure.restrict_eq_zero.2 (volume_projection_of_flat_price hjm hq hi), Measure.map_zero]
-      · rw [Measure.restrict_eq_zero.2 (volume_bundleCell_of_flat_price hjm hq)]
-        simp
-  choose γ hγfinite hγsupport hγfst hγsnd using hcell
+    exact hcell J (Finset.ne_empty_iff_nonempty.1 hJ)
+  choose γ hγfinite hγsupport hγfst hγsnd using hcell'
   refine ⟨∑ J, γ J, isFiniteMeasure_finset_sum _ (fun J _ => hγfinite J), ?_, ?_, ?_⟩
   · change (∑ J : Finset (Fin m), γ J) (auctionPairs n q)ᶜ = 0
     rw [measure_finset_sum_apply _ γ (isCompact_auctionPairs n q).measurableSet.compl]
     exact Finset.sum_eq_zero fun J _ => measure_mono_null
       (compl_subset_compl.2 (subset_iUnion (fun J => cellPairs q J) J)) (hγsupport J)
   · rw [Measure.map_finset_sum measurable_fst.aemeasurable, faceWeight_eq_sum_cellArea
-      (fun i => (s.increments_bounds ha he i).2)]
+      hd]
     exact Finset.sum_congr rfl fun J _ => hγfst J
   · rw [Measure.map_finset_sum measurable_snd.aemeasurable]
     let B (J : Finset (Fin m)) : Measure (Coordinates m) :=
@@ -177,6 +156,47 @@ theorem PricePathSolution.exists_global_matching {a : ℕ → ℝ} {n : ℕ}
     rw [hif, Finset.sum_erase_add _ B (Finset.mem_univ ∅)]
     unfold B bulkWeight
     rw [restrict_unitCube_eq_sum_cells q, Finset.smul_sum]
+
+theorem PricePathSolution.exists_global_matching {a : ℕ → ℝ} {n : ℕ}
+    (s : PricePathSolution a ((n : ℝ) + 2) (n + 1)) (ha : StrictCalibratedSequence a) :
+    ∃ γ : Measure (Coordinates (n + 1) × Coordinates (n + 1)), IsFiniteMeasure γ ∧
+      γ (auctionPairs n (partialSum s.increments))ᶜ = 0 ∧ γ.map Prod.fst = faceWeight n ∧
+      γ.map Prod.snd + exclusionWeight n (partialSum s.increments) = bulkWeight n := by
+  classical
+  let m := n + 1
+  let e := (n : ℝ) + 2
+  let q := partialSum s.increments
+  have he : 1 ≤ e := by dsimp [e]; linarith [Nat.cast_nonneg (α := ℝ) n]
+  apply exists_global_matching_of_cell_matchings s.increments (fun i => (s.increments_bounds ha he i).2)
+  intro J hJ
+  have hj := card_finset_fin_le J
+  have hj₀ : 0 < J.card := Finset.card_pos.2 (hJ)
+  by_cases hgood : J.card = m ∨ s.reduction J.card < s.reduction m
+  · have hb : Feasible (takePrefix (s.entries m) hj) ∧ D (takePrefix (s.entries m) hj) = 0 := by
+      rcases hgood with heq | hlt
+      · have hfull (k : ℕ) (hk : k ≤ m) (hkm : k = m) :
+            Feasible (takePrefix (s.entries m) hk) ∧ D (takePrefix (s.entries m) hk) = 0 := by
+          subst k
+          exact ⟨s.feasible_entries ha he le_rfl, s.deficiency_eq_zero _ (Nat.succ_pos n) le_rfl⟩
+        exact hfull _ hj heq
+      · have h := s.prefix_calibrated_of_lt ha he hj le_rfl hlt
+        exact ⟨h.feasible, h.2 _ hj₀ le_rfl⟩
+    exact exists_cell_matching_of_balance s ha he J (hJ) hb.1 hb.2
+  · push Not at hgood
+    have hjm : J.card < m := lt_of_le_of_ne hj hgood.1
+    have hq : q J.card = q m := by
+      change partialSum s.increments J.card = partialSum s.increments m
+      rw [s.partialSum_increments ha he hj, s.partialSum_increments ha he le_rfl, min_self]
+      exact min_eq_right (div_le_div_of_nonneg_right hgood.2 (zero_le_one.trans he))
+    refine ⟨0, inferInstance, by simp, ?_, ?_⟩
+    · simp only [Measure.map_zero, cellArea]
+      symm
+      apply Finset.sum_eq_zero
+      intro i hi
+      unfold lineArea
+      rw [Measure.restrict_eq_zero.2 (volume_projection_of_flat_price hjm hq hi), Measure.map_zero]
+    · rw [Measure.restrict_eq_zero.2 (volume_bundleCell_of_flat_price hjm hq)]
+      simp
 
 end
 

@@ -10,7 +10,7 @@ import Mathlib.Tactic
 @[expose] public section
 
 open Filter Set
-open scoped Topology
+open scoped ContDiff Topology
 
 namespace SJA
 
@@ -36,13 +36,13 @@ theorem rowScale_takePrefix {n k j : ℕ} (a : Coordinates n) (hk : k ≤ n) (hj
     rowScale (takePrefix a hk) j = rowScale a j := by
   rw [rowScale, rowScale, partialSum_takePrefix a hk hj]
 
-/-- Definition 4.4 with twice continuously differentiable scaled displacements.
+/-- The paper’s path of deformed lists with real analytic scaled displacements.
 The stored entries are the successive differences of the functions `l_j`. -/
 structure Path {n : ℕ} (a : Coordinates n) (T : ℝ) where
   displacement : ℝ → Coordinates n
   time_pos : 0 < T
   time_le_one : T ≤ 1
-  smooth : ∀ t ∈ Icc 0 T, ContDiffAt ℝ 2 displacement t
+  smooth : ∀ t ∈ Icc 0 T, ContDiffAt ℝ ω displacement t
   initial : ∀ j ≤ n, partialSum (displacement 0) j = rowScale a j
   ordered : ∀ t ∈ Ioc 0 T, OrderedDeformation a (a + t • displacement t)
   phi_zero : ∀ t ∈ Ioc 0 T, ∀ j, 0 < j → ∀ hj : j ≤ n,
@@ -66,13 +66,21 @@ theorem position_eq {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T) (j : 
 theorem position_zero {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T) (j : ℕ) :
     p.position j 0 = partialSum a j := by rw [position_eq, zero_mul, add_zero]
 
+theorem analyticAt_entries {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : AnalyticAt ℝ p.entries t :=
+  (contDiffAt_const.add (contDiffAt_id.smul (p.smooth t ht))).analyticAt
+
+theorem analyticAt_position {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T) (j : ℕ)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : AnalyticAt ℝ (p.position j) t :=
+  (contDiffAt_partialSum (p.analyticAt_entries ht).contDiffAt j).analyticAt
+
 theorem contDiffAt_entries {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T)
     {t : ℝ} (ht : t ∈ Icc 0 T) : ContDiffAt ℝ 2 p.entries t :=
-  contDiffAt_const.add (contDiffAt_id.smul (p.smooth t ht))
+  (p.analyticAt_entries ht).contDiffAt
 
 theorem contDiffAt_position {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T) (j : ℕ)
     {t : ℝ} (ht : t ∈ Icc 0 T) : ContDiffAt ℝ 2 (p.position j) t :=
-  contDiffAt_partialSum (p.contDiffAt_entries ht) j
+  (p.analyticAt_position j ht).contDiffAt
 
 theorem hasDerivAt_position {n : ℕ} {a : Coordinates n} {T : ℝ} (p : Path a T) (j : ℕ)
     {t : ℝ} (ht : t ∈ Icc 0 T) : HasDerivAt (p.position j) (p.velocity j t) t :=
@@ -208,9 +216,9 @@ theorem start_next {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha' 
     rw [p.initial j hj, rowScale_takePrefix _ (Nat.le_succ n) hj]
   obtain ⟨ell, h0, hd, hloc⟩ := path_start ha ha' (p.smooth 0 ⟨le_rfl, p.time_pos.le⟩) hstart
   let z (t : ℝ) : Coordinates (n + 1) := Fin.snoc (p.displacement t) (ell t - partialSum (p.displacement t) n)
-  have hboth : ∀ᶠ t in 𝓝[>] (0 : ℝ), ContDiffAt ℝ 2 ell t ∧
+  have hboth : ∀ᶠ t in 𝓝[>] (0 : ℝ), ContDiffAt ℝ ω ell t ∧
       OrderedDeformation a (a + t • z t) ∧ Phi a t (a + t • z t) = 0 :=
-    ((hd.eventually (by norm_num)).filter_mono nhdsWithin_le_nhds).and hloc
+    ((hd.eventually (by simp)).filter_mono nhdsWithin_le_nhds).and hloc
   obtain ⟨δ, hδ, hloc'⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 hboth
   let U := min T δ
   have hU : 0 < U := lt_min p.time_pos hδ
@@ -227,7 +235,7 @@ theorem start_next {n : ℕ} {a : Coordinates (n + 1)} (ha : Calibrated a) (ha' 
       smooth := by
         intro t ht
         have hp := p.smooth t ⟨ht.1, ht.2.trans hUT⟩
-        have hEll : ContDiffAt ℝ 2 ell t := by
+        have hEll : ContDiffAt ℝ ω ell t := by
           rcases ht.1.eq_or_lt with he | he
           · simpa only [← he] using hd
           · exact (hloc' ⟨he, ht.2.trans hUδ⟩).1

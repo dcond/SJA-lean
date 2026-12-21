@@ -15,37 +15,40 @@ namespace SJA.Auction
 
 noncomputable section
 
-theorem PricePathSolution.utility_eq_of_mem_bundleCell {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
-    (s : PricePathSolution a e m) (ha : StrictCalibratedSequence a) (he : 1 ≤ e)
-    (x : BuyerType m) {J : Finset (Fin m)} (hJ : x.val ∈ bundleCell (partialSum s.increments) J) :
-    (bundleMechanism m s.price).utility x = bundleUtility (partialSum s.increments) x.val J := by
-  let M := bundleMechanism m s.price
-  let q := partialSum s.increments
-  have hM : M.IsBundlePricing s.price := bundleMechanism_isBundlePricing m s.price
-  have hq (I : Finset (Fin m)) : q I.card = min (s.price I.card) (s.price m) :=
-    s.partialSum_increments ha he (card_finset_fin_le I)
+/-- Capping all bundle prices by the grand bundle price preserves rent. -/
+theorem Mechanism.utility_eq_of_bestBundle_capped {m : ℕ} {p q : ℕ → ℝ} {M : Mechanism m}
+    (hM : M.IsBundlePricing p) (hq : ∀ j ≤ m, q j = min (p j) (p m))
+    (x : BuyerType m) {J : Finset (Fin m)} (hJ : IsBestBundle q x.val J) :
+    M.utility x = bundleUtility q x.val J := by
   obtain ⟨I, hI, _, _⟩ := hM x
   have heq := M.utility_eq_of_bestBundle hM x hI
   have hle : M.utility x ≤ bundleUtility q x.val J := by
     rw [heq]
-    refine le_trans ?_ (hJ.2 I)
+    refine le_trans ?_ (hJ I)
     unfold bundleUtility
-    rw [show partialSum s.increments I.card = _ from hq I]
+    rw [hq I.card (card_finset_fin_le I)]
     exact sub_le_sub_left (min_le_left _ _) _
   refine le_antisymm hle ?_
-  rcases le_total (s.price J.card) (s.price m) with h | h
-  · have he : bundleUtility q x.val J = bundleUtility s.price x.val J := by
+  rcases le_total (p J.card) (p m) with h | h
+  · have he : bundleUtility q x.val J = bundleUtility p x.val J := by
       unfold bundleUtility
-      rw [hq J, min_eq_left h]
+      rw [hq J.card (card_finset_fin_le J), min_eq_left h]
     rw [he]
     exact M.bundleUtility_le_utility hM x J
   · calc
-      bundleUtility q x.val J ≤ bundleUtility s.price x.val Finset.univ := by
+      bundleUtility q x.val J ≤ bundleUtility p x.val Finset.univ := by
         unfold bundleUtility
-        rw [hq J, min_eq_right h, Finset.card_univ, Fintype.card_fin]
+        rw [hq J.card (card_finset_fin_le J), min_eq_right h, Finset.card_univ, Fintype.card_fin]
         exact sub_le_sub_right (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ J)
           fun i _ _ => x.property.1 i) _
       _ ≤ M.utility x := M.bundleUtility_le_utility hM x Finset.univ
+
+theorem PricePathSolution.utility_eq_of_mem_bundleCell {a : ℕ → ℝ} {e : ℝ} {m : ℕ}
+    (s : PricePathSolution a e m) (ha : StrictCalibratedSequence a) (he : 1 ≤ e)
+    (x : BuyerType m) {J : Finset (Fin m)} (hJ : x.val ∈ bundleCell (partialSum s.increments) J) :
+    (bundleMechanism m s.price).utility x = bundleUtility (partialSum s.increments) x.val J :=
+  Mechanism.utility_eq_of_bestBundle_capped (bundleMechanism_isBundlePricing m s.price)
+    (fun _ hj => s.partialSum_increments ha he hj) x hJ.2
 
 theorem bundleUtility_update {m : ℕ} (p : ℕ → ℝ) (x : Coordinates m) (i : Fin m) (t : ℝ)
     (J : Finset (Fin m)) : bundleUtility p (Function.update x i t) J =

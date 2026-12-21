@@ -228,6 +228,60 @@ theorem zero_mem_bodyVertices {n : ℕ} (a : Coordinates n) : 0 ∈ bodyVertices
   funext i
   simp [truncateTail, Nat.not_le_of_gt i.isLt]
 
+/-- The body is the nonnegative part of the downward closure of the
+convex hull of the permutations of its defining list. -/
+theorem mem_K_iff_le_convexHull_permutations {n : ℕ} {a x : Coordinates n} (ha : Sorted a) :
+    x ∈ K a ↔ 0 ≤ x ∧ ∃ y ∈ convexHull ℝ (Set.range fun σ : Equiv.Perm (Fin n) => a ∘ σ), x ≤ y := by
+  let H := convexHull ℝ (Set.range fun σ : Equiv.Perm (Fin n) => a ∘ σ)
+  let E := {z : Coordinates n | 0 ≤ z ∧ ∃ y ∈ H, z ≤ y}
+  have hH : Convex ℝ H := convex_convexHull ℝ _
+  have hE : Convex ℝ E := by
+    rintro z ⟨hz₀, z', hz', hzle⟩ w ⟨hw₀, w', hw', hwle⟩ c d hc hd hcd
+    exact ⟨fun i => add_nonneg (mul_nonneg hc (hz₀ i)) (mul_nonneg hd (hw₀ i)),
+      c • z' + d • w', hH hz' hw' hc hd hcd,
+      fun i => add_le_add (mul_le_mul_of_nonneg_left (hzle i) hc)
+        (mul_le_mul_of_nonneg_left (hwle i) hd)⟩
+  have hver : bodyVertices a ⊆ E := by
+    rintro _ ⟨⟨m, σ⟩, rfl⟩
+    refine ⟨fun i => ?_, a ∘ σ.symm, subset_convexHull ℝ _ (Set.mem_range_self σ.symm), fun i => ?_⟩ <;>
+      simp only [Function.comp_apply, truncateTail, Pi.zero_apply] <;>
+      split <;> simp [ha.1]
+  have hsub : H ⊆ K a := convexHull_min (by
+    rintro _ ⟨σ, rfl⟩
+    exact (mem_K_comp_equiv σ).2 (mem_Perm_self ha).1) (convex_K a)
+  change x ∈ K a ↔ x ∈ E
+  constructor
+  · rw [body_convexHull ha]
+    intro hx
+    exact convexHull_min hver hE hx
+  · rintro ⟨hx, y, hy, hxy⟩
+    exact mem_K_of_coordinate_le (hsub hy) hx hxy
+
+/-- The total-sum face of a SIM body is the permutohedron
+(Lemma `lem:sja-perm`). -/
+theorem Perm_eq_convexHull_permutations {n : ℕ} {a : Coordinates n} (ha : Sorted a) :
+    Perm a = convexHull ℝ (Set.range fun σ : Equiv.Perm (Fin n) => a ∘ σ) := by
+  have hsub : convexHull ℝ (Set.range fun σ : Equiv.Perm (Fin n) => a ∘ σ) ⊆ Perm a := by
+    have hc : Convex ℝ (Perm a) := by
+      rintro x ⟨hx, hxsum⟩ y ⟨hy, hysum⟩ c d hc hd hcd
+      refine ⟨(convex_K a) hx hy hc hd hcd, ?_⟩
+      change (∑ i, (c * x i + d * y i)) = partialSum a n
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hxsum, hysum,
+        ← add_mul, hcd, one_mul]
+    apply convexHull_min _ hc
+    rintro _ ⟨σ, rfl⟩
+    exact (mem_Perm_comp_equiv σ).2 (mem_Perm_self ha)
+  refine Set.Subset.antisymm (fun x hx => ?_) hsub
+  obtain ⟨_, y, hy, hxy⟩ := (mem_K_iff_le_convexHull_permutations ha).1 hx.1
+  have hsum : (∑ i, x i) = ∑ i, y i := hx.2.trans (hsub hy).2.symm
+  have heq : x = y := by
+    funext i
+    refine le_antisymm (hxy i) ?_
+    by_contra! hi
+    have hlt := Finset.sum_lt_sum (fun j _ => hxy j) ⟨i, Finset.mem_univ i, hi⟩
+    exact hlt.ne hsum
+  rwa [heq]
+
 /-- A point of the body is a convex combination of vertices with zeros in
 every coordinate where the point itself vanishes. -/
 theorem mem_convexHull_bodyVertices_support {n : ℕ} {a x : Coordinates n} (ha : Sorted a) (hx : x ∈ K a) :

@@ -62,3 +62,9 @@ public import SJA.UpperWallRows
 public import SJA.PathContacts
 public import SJA.Auction
 public import SJA.Auction.Rewriting
+public import SJA.Auction.Rent
+public import SJA.Auction.ProjectionMatching
+public import SJA.Auction.BundlePriceVariation
+public import SJA.Auction.TradeBalance
+public import SJA.Auction.IdenticalGoods
+public import SJA.Auction.CellDominance
