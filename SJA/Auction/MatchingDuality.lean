@@ -296,7 +296,7 @@ theorem Mechanism.optimal_of_revenue_eq_dualCost {n : ℕ} {M : Mechanism (n + 1
 /-- Cell matchings certify optimality of a quantity menu by complementary
 slackness. The first marginal exhausts the top faces and the unused bulk
 is the exclusion cell. -/
-theorem optimal_of_cell_matchings {n : ℕ} (d : Coordinates (n + 1))
+theorem exists_tight_global_matching {n : ℕ} (d : Coordinates (n + 1))
     (hd : ∀ i, d i < 1)
     (hcell : ∀ J : Finset (Fin (n + 1)), J.Nonempty →
       ∃ γ : Measure (Coordinates (n + 1) × Coordinates (n + 1)),
@@ -305,8 +305,8 @@ theorem optimal_of_cell_matchings {n : ℕ} (d : Coordinates (n + 1))
         γ.map Prod.snd = ENNReal.ofReal ((n : ℝ) + 2) • volume.restrict (bundleCell (partialSum d) J)) :
     let M := bundleMechanism (n + 1) (partialSum d)
     ∃ γ, DualFeasible n γ ∧ M.revenue = dualCost γ ∧
-      (∀ N : Mechanism (n + 1), N.Truthful → N.IndividuallyRational → N.revenue ≤ M.revenue) ∧
-      (∀ γ', DualFeasible n γ' → dualCost γ ≤ dualCost γ') := by
+      γ (auctionPairs n (partialSum d))ᶜ = 0 ∧
+      γ.map Prod.snd + exclusionWeight n (partialSum d) = bulkWeight n := by
   classical
   let q := partialSum d
   let M := bundleMechanism (n + 1) q
@@ -338,7 +338,24 @@ theorem optimal_of_cell_matchings {n : ℕ} (d : Coordinates (n + 1))
       change extendFromCube M.utility z.val = 0
       rw [extendFromCube_apply, M.utility_eq_of_bestBundle hM z hx.2]
       simp [bundleUtility, q]
-  exact ⟨γ, hγ, heq, M.optimal_of_revenue_eq_dualCost ht hir hγ heq⟩
+  exact ⟨γ, hγ, heq, hsupp, hbulk⟩
+
+theorem optimal_of_cell_matchings {n : ℕ} (d : Coordinates (n + 1))
+    (hd : ∀ i, d i < 1)
+    (hcell : ∀ J : Finset (Fin (n + 1)), J.Nonempty →
+      ∃ γ : Measure (Coordinates (n + 1) × Coordinates (n + 1)),
+        IsFiniteMeasure γ ∧ γ (cellPairs (partialSum d) J)ᶜ = 0 ∧
+        γ.map Prod.fst = cellArea (partialSum d) J ∧
+        γ.map Prod.snd = ENNReal.ofReal ((n : ℝ) + 2) • volume.restrict (bundleCell (partialSum d) J)) :
+    let M := bundleMechanism (n + 1) (partialSum d)
+    ∃ γ, DualFeasible n γ ∧ M.revenue = dualCost γ ∧
+      (∀ N : Mechanism (n + 1), N.Truthful → N.IndividuallyRational → N.revenue ≤ M.revenue) ∧
+      (∀ γ', DualFeasible n γ' → dualCost γ ≤ dualCost γ') := by
+  let q := partialSum d
+  let M := bundleMechanism (n + 1) q
+  obtain ⟨γ, hγ, heq, _, _⟩ := exists_tight_global_matching d hd hcell
+  exact ⟨γ, hγ, heq, M.optimal_of_revenue_eq_dualCost (bundleMechanism_truthful _ _)
+    (bundleMechanism_individuallyRational _ (partialSum_zero d)) hγ heq⟩
 
 end
 

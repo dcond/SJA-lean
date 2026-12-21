@@ -66,6 +66,14 @@ theorem allocationSlope_apply {m : ℕ} (a x : Coordinates m) :
     allocationSlope a x = ∑ i, x i * a i := by
   simp [allocationSlope, mul_comm]
 
+theorem allocationSlope_single {m : ℕ} (a : Coordinates m) (i : Fin m) :
+    allocationSlope a (Pi.single i 1) = a i := by
+  classical
+  rw [allocationSlope_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
+  · simp
+  · intro j _ hj
+    rw [Pi.single_eq_of_ne hj, zero_mul]
+
 private theorem interior_cube_ae_eq_cube (m : ℕ) :
     interior (unitCube m) =ᵐ[(volume : Measure (Coordinates m))] unitCube m := by
   change interior (Icc (0 : Coordinates m) (fun _ => 1)) =ᵐ[volume] Icc _ _
@@ -73,6 +81,13 @@ private theorem interior_cube_ae_eq_cube (m : ℕ) :
   simp only [interior_Icc]
   exact Measure.pi_Ioo_ae_eq_pi_Icc (μ := fun _ : Fin m => (volume : Measure ℝ))
     (s := Set.univ) (f := (0 : Coordinates m)) (g := fun _ => 1)
+
+theorem ae_type_mem_interior (m : ℕ) :
+    ∀ᵐ x ∂typeMeasure m, x.val ∈ interior (unitCube m) := by
+  apply ae_of_ae_map measurable_subtypeVal.aemeasurable
+  rw [typeMeasure, map_comap_subtypeVal (measurableSet_unitCube m) volume]
+  exact (ae_restrict_iff' (measurableSet_unitCube m)).2
+    ((interior_cube_ae_eq_cube m).mono fun _ h hx => h.mpr hx)
 
 /-- At almost every type, the rent has the allocation as its derivative
 and the payment equals marginal value times allocation minus rent. -/

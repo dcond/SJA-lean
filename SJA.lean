@@ -64,6 +64,7 @@ public import SJA.Auction
 public import SJA.Auction.Rewriting
 public import SJA.Auction.ImplementableRent
 public import SJA.Auction.OptimalityCriterion
+public import SJA.Auction.LocalRobustness
 public import SJA.Auction.BundlePriceVariation
 public import SJA.Auction.IdenticalGoods
 public import SJA.Auction.SmallMarkets

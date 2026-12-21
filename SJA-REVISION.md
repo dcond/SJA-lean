@@ -9,6 +9,12 @@ Basford and Daniele Condorelli.
 | `SJA_revision.tex` | `64644315d0ac08e8d1bda8ba7517e165355802f0470e83c94f20bd0430097b62` |
 | `SJA_revision.pdf` | `366757216b26f2e6a1a2c9145ae34fb1e32efcbee5f456f77f0733be776da819` |
 
+The December 21 OneDrive snapshot saved at 13:14 supplies Corollary 3,
+`cor:uniqueness-robustness`. Its TeX source has SHA-256
+`79be3fc0d35e77c06e9468a2ab6034d439b8a59f6f0515d7ee08104add39bc42`
+and the compiled PDF has SHA-256
+`31084723ec379498a0962bbbd89e790810730d418413972fb14d3cbb15529fb6`.
+
 Names in Sections 2–5 are in `SJA.Auction` unless qualified. The names
 in the appendices are in `SJA` unless qualified. TeX labels distinguish
 statements that share a number.
@@ -52,7 +58,14 @@ statements that share a number.
 | Theorem 4, `iso` | `sim_body_isoperimetric`, `sim_body_projection_ratio_minimum` | The projection bound is proved under the stated assumptions, and the whole body attains the ratio one. |
 | Corollary 2, `sjacouple` | `PricePathSolution.activeBodyProjectionConditions`, `exists_cell_matching_of_hall` | Every active SJA prefix satisfies the balance and projection conditions, which give the cell plans. |
 | Theorem 5, `optimal` | `revision_main`, `rewriting_zero_goods` | The revised proof uses the general Hall criterion. The supremum, infimum, effective-menu revenue and matching cost agree. The separate empty-market theorem gives value zero. |
-| Corollary 3, `cor:identical-goods` | `QuantityMechanism.lift_truthful`, `QuantityMechanism.lift_revenue_eq`, `quantityMenu_lift_isBundlePricing`, `identical_goods_optimal` | Sorting and rearrangement prove the comparison directly for random quantities. The distribution is the image of the independent uniform draws under sorting. |
+| Corollary 3, `cor:uniqueness-robustness` | `sja_uniqueness_and_local_robustness`, `sja_outcome_unique`, `zero_goods_unique_uniform_optimum`, `zero_goods_local_robustness` | Every uniform optimum has the same rent everywhere and the same outcome almost everywhere. A positive measure of buyer types with a fractional allocation implies strictly lower revenue. Under arbitrary joint densities, optimal mechanisms exist and their rents converge uniformly and outcomes in $L^1$ as the density converges to uniform in $L^1$. The fixed-price revenue loss is little-o of the essential-supremum perturbation. |
+| Corollary 4, `cor:identical-goods` | `QuantityMechanism.lift_truthful`, `QuantityMechanism.lift_revenue_eq`, `quantityMenu_lift_isBundlePricing`, `identical_goods_optimal` | Sorting and rearrangement prove the comparison directly for random quantities. The distribution is the image of the independent uniform draws under sorting. |
+
+For Corollary 3, `Mechanism.weightedRevenue_eq_gradient` identifies
+expected payment with the rent formula. The loss bound is stated in
+epsilon-delta form at the essential-supremum distance. The $L^1$
+allocation distance integrates the sup norm on the finite vector of
+allocation probabilities.
 
 ## Appendix A. The projection inequality
 

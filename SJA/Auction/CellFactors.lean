@@ -47,7 +47,7 @@ private theorem exists_selected_finset {m : ℕ} {J S : Finset (Fin m)} (hS : S 
 def shortfallEntries {m : ℕ} (e : ℝ) (d : Coordinates m) : Coordinates m :=
   fun i => e * (1 - d i)
 
-private theorem partialSum_shortfallEntries {e : ℝ} {m : ℕ}
+theorem partialSum_shortfallEntries {e : ℝ} {m : ℕ}
     (d : Coordinates m) (he : e ≠ 0) {j : ℕ} (hj : j ≤ m) :
     partialSum d j = ((j : ℝ) * e - partialSum (shortfallEntries e d) j) / e := by
   rw [← partialSum_takePrefix d hj le_rfl, partialSum_top,

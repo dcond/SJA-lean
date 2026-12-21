@@ -173,3 +173,19 @@ import SJA
 /-- info: 'SJA.Auction.trade_weight_eq_sum_cells' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SJA.Auction.trade_weight_eq_sum_cells
+
+/-- info: 'SJA.Auction.sja_outcome_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.sja_outcome_unique
+
+/-- info: 'SJA.Auction.exists_optimalFor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.exists_optimalFor
+
+/-- info: 'SJA.Auction.sja_uniqueness_and_local_robustness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.sja_uniqueness_and_local_robustness
+
+/-- info: 'SJA.Auction.zero_goods_local_robustness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SJA.Auction.zero_goods_local_robustness
