@@ -64,13 +64,10 @@ statements that share a number.
 | `lem:ch-vertices`, `lem:ch-charges`, `lem:ch-max` | `body_convexHull`, `vertex_section`, `line_charges`, `charge_integral`, `charge_complement_bound`, `Auction.fixed_charge_mix_le`, `Auction.fixed_charge_maximum_mix_le`, `limsup_max_charge_le_one` |
 | `cor:ch-consequences`, `cor:simplex` | `Auction.feasible_lists_convex`, `volume_le_projections_of_subset`, `simplex_downset_volume_le_projections`, `calibrated_increment_lower_bound`, `H_isLeast` |
 
-In the proof of `cor:ch-consequences`, part (i), the interpolated list
-has yet to be shown feasible. The needed sentence is “By convexity of
-$M_\tau$, its value at the interpolated list is bounded by the same
-convex combination of its values at the two feasible endpoints.
-Taking the upper limit and applying the feasible-list bound at each
-endpoint gives $\limsup_{\tau\downarrow0} M_\tau(a'')\le1$.”
-This is the argument behind `Auction.feasible_mix`.
+The proof of `cor:ch-consequences`, part (i), implicitly uses both
+conclusions of Lemma 14, as does `Auction.feasible_mix`. To make the
+step explicit, replace “by Lemma 14” with “by convexity of $M_\tau$ and
+the upper-limit bound in Lemma 14 applied to the two endpoints.”
 
 ## Appendix B. Existence and uniqueness of the prices
 
